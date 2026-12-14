@@ -1070,6 +1070,9 @@ pub(crate) struct Ctx {
     /// vodka-bench: the static-camera shots' stills also at full size, at the output resolution
     /// (`stills-full/`, `--full-stills`, `[output] full_stills`), for the picture comparison.
     full_stills: bool,
+    /// vodka-bench: the player's own game settings file (`--settings-from`, `data\<title>\settings.ini`
+    /// of the player's port), copied into this run's data folder before the launch; never written.
+    settings_from: Option<PathBuf>,
     /// `<base>-mosaic.jpg` of the stills after the run (on by default; the checkbox, `--no-mosaic`,
     /// `[output] stills_mosaic = false`).
     stills_mosaic: bool,
@@ -1224,6 +1227,54 @@ fn tool_switches(profile: &layers::Profile) -> Vec<(String, &'static str)> {
     }
     walk(&profile.data["prewarm"], &mut out);
     out
+}
+
+/// vodka-bench: copy the player's settings file `src` (`<port>\data\<title>\settings.ini`) into
+/// the run's data folder `data_dir` (`<title>\settings.ini`, the title folder named as the source's,
+/// else the one the save copy made), strictly inside `run_dir`. The source is only read. Returns
+/// its record: source, target, sha-256 and the lines that set something (`key = value`, not
+/// `default`), by section.
+fn copy_player_settings(src: &Path, data_dir: &Path, run_dir: &Path) -> Result<Value, String> {
+    let bytes = std::fs::read(src).map_err(|e| format!("{}: {e}", src.display()))?;
+    let is_title = |n: &str| n.len() == 8 && n.bytes().all(|b| b.is_ascii_hexdigit());
+    let named = src.parent().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().into_owned()).filter(|n| is_title(n));
+    let title = match named {
+        Some(t) => t,
+        None => {
+            let found: Vec<String> = std::fs::read_dir(data_dir).map(|r| r.flatten().filter(|e| e.path().is_dir())
+                .map(|e| e.file_name().to_string_lossy().into_owned()).filter(|n| is_title(n)).collect()).unwrap_or_default();
+            match found.as_slice() {
+                [one] => one.clone(),
+                _ => return Err(format!("{}: its folder is not a title's (8 hex digits) and the run's data folder has {} title folders", src.display(), found.len())),
+            }
+        }
+    };
+    let target = data_dir.join(&title).join("settings.ini");
+    let lex = |p: &Path| p.to_string_lossy().replace('/', "\\").to_lowercase();
+    if !lex(&target).starts_with(&(lex(run_dir).trim_end_matches('\\').to_string() + "\\")) {
+        return Err(format!("{}: not inside the run folder", target.display()));
+    }
+    if lex(&target) == lex(src) {
+        return Err("the source is the run's own file".into());
+    }
+    std::fs::create_dir_all(target.parent().unwrap_or(data_dir)).map_err(|e| format!("{}: {e}", target.display()))?;
+    std::fs::write(&target, &bytes).map_err(|e| format!("{}: {e}", target.display()))?;
+    let text = String::from_utf8_lossy(&bytes);
+    let (mut section, mut set) = (String::new(), serde_json::Map::new());
+    for line in text.lines().map(str::trim) {
+        if line.starts_with('[') && line.ends_with(']') {
+            section = line[1..line.len() - 1].to_string();
+        } else if let Some((k, v)) = line.split_once('=').filter(|_| !line.starts_with(';') && !line.starts_with('#')) {
+            let (k, v) = (k.trim(), v.trim());
+            if !k.is_empty() && !v.eq_ignore_ascii_case("default") {
+                let key = if section.is_empty() { k.to_string() } else { format!("{section}.{k}") };
+                set.insert(key, json!(v));
+            }
+        }
+    }
+    Ok(json!({"source": src.display().to_string(), "target": target.display().to_string(), "title": title,
+              "sha256": bench_core::runfolder::sha256_file(src), "set": set,
+              "note": "the player's settings file, copied into the run's data folder before the launch (the original is only read); the environment (preset, --port-env) wins over it"}))
 }
 
 /// The port's own switches a run asks for (`--port-env`), checked: each an environment variable
@@ -1439,6 +1490,7 @@ pub fn start(svc: &RealService, req: RunRequest, sink: Arc<dyn RunSink>) -> Serv
         input_script: svc.opts.input_script.clone(),
         keep_raw: req.advanced.keep_raw || cfg["output"]["keep_raw"].as_bool().unwrap_or(false),
         full_stills: req.advanced.full_stills || cfg["output"]["full_stills"].as_bool().unwrap_or(false),
+        settings_from: Some(req.advanced.settings_from.trim()).filter(|s| !s.is_empty()).map(PathBuf::from),
         stills_mosaic: req.advanced.mosaic && cfg["output"]["stills_mosaic"].as_bool().unwrap_or(true),
         legacy_layout: svc.opts.legacy_layout,
         portwatch: portwatch_run, portwatch_note,
@@ -3723,6 +3775,23 @@ fn run_once(ctx: &Ctx, ctl: &Arc<RunCtl>, sink: &Arc<dyn RunSink>, delivery: &Ar
         }
         save_info = save_manifest(&save_dir, name, ctx.saves_root.is_none());
         ev.ev(json!({"event": "save-copied", "save": name, "sha256": save_info["sha256"], "files": save_info["files"].as_array().map(|a| a.len())}));
+    }
+    // vodka-bench: the player's own game settings (F10, settings.ini), read and copied into this
+    // run's data folder (never the original); a file that cannot be copied refuses the run
+    if let Some(src) = ctx.settings_from.as_ref() {
+        match copy_player_settings(src, &save_dir, &run_dir) {
+            Ok(mut rec) => {
+                rec["event"] = json!("player-settings");
+                rec["target"] = json!(rel.apply(&s(Path::new(rec["target"].as_str().unwrap_or_default()))));
+                ev.ev(rec);
+            }
+            Err(r) => {
+                let r = format!("the player's settings were not copied: {r}");
+                ev.ev(json!({"event": "refused", "reason": r}));
+                out.reason = Some(r);
+                return out;
+            }
+        }
     }
 
     // ---- camera map (before launch): a map that does not load refuses the run, not wasted (owner,
@@ -7885,6 +7954,33 @@ mod tests {
         // a port with no switch prefix of its own: refused
         let generic = all.get("generic").expect("the generic profile");
         assert!(super::port_switches(generic, &asked(&[("VICTORY_X", "1")])).unwrap_err().contains("no switch prefix"));
+    }
+
+    #[test]
+    fn the_players_settings_are_copied_into_the_run_never_written_back() {
+        let root = std::env::temp_dir().join(format!("vodka-settings-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let player = root.join("PascalVodka").join("data").join("7952987A");
+        std::fs::create_dir_all(&player).unwrap();
+        let src = player.join("settings.ini");
+        let text = "; comment\ndirectional_shadow_quality = ultra\nmotion_blur = default\n[picture]\nfar_shadows = 1 in 3\ntraffic_density = 75%\n";
+        std::fs::write(&src, text).unwrap();
+        let run = root.join("run");
+        let data = run.join("data");
+        std::fs::create_dir_all(data.join("7952987A").join("saves")).unwrap();
+        let rec = super::copy_player_settings(&src, &data, &run).unwrap();
+        assert_eq!(std::fs::read_to_string(data.join("7952987A").join("settings.ini")).unwrap(), text);
+        assert_eq!(std::fs::read_to_string(&src).unwrap(), text, "the original is untouched");
+        assert_eq!(rec["set"]["directional_shadow_quality"], "ultra");
+        assert_eq!(rec["set"]["picture.far_shadows"], "1 in 3");
+        assert!(rec["set"].get("motion_blur").is_none(), "default lines set nothing");
+        // a file outside a title folder: the run's only title folder
+        let loose = root.join("settings.ini");
+        std::fs::write(&loose, "x = 1\n").unwrap();
+        assert_eq!(super::copy_player_settings(&loose, &data, &run).unwrap()["title"], "7952987A");
+        // a missing source refuses
+        assert!(super::copy_player_settings(&root.join("none.ini"), &data, &run).is_err());
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     #[test]

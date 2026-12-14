@@ -724,6 +724,10 @@ pub struct AdvancedSettings {
     /// resolution (`stills-full/`, JPEG 0.95 4:4:4; `--full-stills`), for `vodka-bench quality`.
     #[serde(default)]
     pub full_stills: bool,
+    /// vodka-bench: the player's own game settings file (`settings.ini`, `--settings-from`),
+    /// copied into each run's data folder before the launch; empty: the bench's own.
+    #[serde(default)]
+    pub settings_from: String,
     /// "Save a mosaic of the shots' pictures" (owner, 2026-12-05: on by default, in the launcher's
     /// main view): write `<base>-mosaic.jpg` of the shots' stills after the run (`[output]
     /// stills_mosaic`, `--no-mosaic`). A new key: the Advanced checkbox it replaces was saved as
@@ -762,6 +766,7 @@ impl Default for AdvancedSettings {
             update_channel: UpdateChannel::Stable,
             keep_raw: false,
             full_stills: false,
+            settings_from: String::new(),
             mosaic: true,
             full_preload: false,
             preload_jobs: 0,

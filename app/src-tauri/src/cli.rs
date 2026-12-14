@@ -70,6 +70,12 @@ pub enum Cmd {
         #[arg(long, default_value = "configuration")]
         label: String,
     },
+    /// vodka-bench: show the data folder (results, shader cache, series), or set it once:
+    /// `donnees D:\vodka-bench`. Never a synced folder (Documents, OneDrive, Synology, Drive)
+    Donnees {
+        /// The folder to use from now on
+        dossier: Option<PathBuf>,
+    },
     /// Identify a port folder or executable and show its capabilities
     Detect {
         path: PathBuf,
@@ -261,6 +267,10 @@ pub struct LaunchArgs {
     /// resolution (data/stills-full/, JPEG 0.95 4:4:4, about 1 MB each), for `quality`
     #[arg(long)]
     pub full_stills: bool,
+    /// vodka-bench: the player's own game settings (`<port>\data\<title>\settings.ini`, the F10
+    /// menu's file), copied into the run's data folder before the launch; the original is only read
+    #[arg(long, value_name = "FILE")]
+    pub settings_from: Option<PathBuf>,
     /// Write `<run>-mosaic.jpg`: every shot's still, labelled with its name and fps. On by
     /// default since 1.0.14, so this changes nothing (kept for older scripts)
     #[arg(long, alias = "stills-mosaic", conflicts_with = "no_mosaic")]
@@ -401,6 +411,29 @@ fn dispatch(svc: &dyn Service, cmd: Cmd, out: &mut dyn Write) -> Result<i32, Box
                 None => writeln!(out, "{text}")?,
             }
             Ok(0)
+        }
+        Cmd::Donnees { dossier } => {
+            use crate::platform::{data_folder, set_data_folder, DATA_ENV, DATA_SPACE_NOTE};
+            if let Some(d) = dossier {
+                match set_data_folder(&d) {
+                    Ok(f) => writeln!(out, "data folder: {} (written to {}); it needs {DATA_SPACE_NOTE}", d.display(), f.display())?,
+                    Err(e) => {
+                        writeln!(out, "data folder not set: {e}")?;
+                        return Ok(2);
+                    }
+                }
+                return Ok(0);
+            }
+            match data_folder() {
+                Ok(d) => {
+                    writeln!(out, "data folder: {} (results in {}, series in {})", d.display(), d.join("resultats").display(), d.join("series").display())?;
+                    Ok(0)
+                }
+                Err(e) => {
+                    writeln!(out, "{e}. Set it once: vodka-bench donnees <folder> (or {DATA_ENV}); it needs {DATA_SPACE_NOTE}")?;
+                    Ok(1)
+                }
+            }
         }
         Cmd::Detect { path, json } => {
             let d = svc.detect_layer(&path)?;
@@ -699,9 +732,21 @@ fn launch(svc: &dyn Service, a: LaunchArgs, out: &mut dyn Write) -> Result<i32, 
         return Ok(0);
     }
     let output = a.output.unwrap_or(cfg.output_dir);
+    // vodka-bench: no results folder given and no data folder set: no run (the shader cache alone is
+    // 2 to 3 GB and 100,000 files: it never goes to a folder the user has not chosen)
+    if output.trim().is_empty() {
+        if let Err(why) = crate::platform::data_folder() {
+            writeln!(out, "no run: {why}. Choose the data folder once: vodka-bench donnees D:\\vodka-bench (it needs {}), or set {}, or give --output.",
+                     crate::platform::DATA_SPACE_NOTE, crate::platform::DATA_ENV)?;
+            return Ok(2);
+        }
+    }
     let mut advanced = cfg.advanced;
     advanced.keep_raw |= a.keep_raw;
     advanced.full_stills |= a.full_stills;
+    if let Some(f) = &a.settings_from {
+        advanced.settings_from = f.display().to_string();
+    }
     if a.no_mosaic {
         advanced.mosaic = false;
     }

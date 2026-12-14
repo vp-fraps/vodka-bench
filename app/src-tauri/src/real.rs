@@ -212,8 +212,12 @@ impl RealService {
         self.opts.scenario.clone().unwrap_or_else(|| SCENARIO.into())
     }
 
-    /// vodka-bench: never Documents (synced folders on the player's PC): `resultats\` beside the exe.
+    /// vodka-bench: `<data folder>\resultats` (`VODKA_BENCH_DATA` or `%LOCALAPPDATA%\vodka-bench\donnees.json`,
+    /// never a synced folder); without one, `resultats\` beside the exe (never Documents).
     pub fn default_output(&self) -> PathBuf {
+        if let Ok(d) = platform::data_folder() {
+            return d.join("resultats");
+        }
         match std::env::current_exe().ok().and_then(|e| e.parent().map(|d| d.join("resultats"))) {
             Some(d) => d,
             None => platform::documents_dir().join("vodka-bench"),

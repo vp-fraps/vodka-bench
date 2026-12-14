@@ -179,3 +179,91 @@ mod tests {
         let _ = std::fs::remove_dir_all(&root);
     }
 }
+
+// ---------------------------------------------------------------- vodka-bench: the data folder
+
+/// The environment variable that names the data folder (it wins over the file).
+pub const DATA_ENV: &str = "VODKA_BENCH_DATA";
+/// What the data folder takes: the port's shader cache (2 to 3 GB, about 100,000 files) and 15 to
+/// 25 MB a pass (more with --full-stills).
+pub const DATA_SPACE_NOTE: &str = "about 3 GB for the shader cache (some 100,000 files) and 15 to 25 MB a pass (a series of 30 passes: about 4 GB in all)";
+
+/// The file that names the data folder: `%LOCALAPPDATA%\vodka-bench\donnees.json`, `{"dossier": "D:\\vodka-bench"}`
+/// (written by `vodka-bench donnees <folder>` or `tools/vodka_series.py`).
+pub fn data_setting_file() -> PathBuf {
+    legacy_user_dir().join("donnees.json")
+}
+
+/// Why `p` is refused as a data folder: a synced folder (Documents, OneDrive, Synology, any
+/// "Drive"): 100,000 cache files would be sent over the network, and a sync rewrites files under
+/// the port. None: accepted.
+pub fn synced_folder(p: &std::path::Path) -> Option<&'static str> {
+    let s = p.to_string_lossy().replace('/', "\\").to_lowercase();
+    let parts: Vec<&str> = s.split('\\').collect();
+    if parts.iter().any(|c| *c == "documents" || *c == "mes documents") {
+        Some("Documents")
+    } else if s.contains("onedrive") {
+        Some("OneDrive")
+    } else if s.contains("synology") {
+        Some("Synology")
+    } else if s.contains("drive") {
+        Some("Drive")
+    } else {
+        None
+    }
+}
+
+/// The data folder: `VODKA_BENCH_DATA`, else the file [`data_setting_file`]; Err says why there is
+/// none (not set, or a synced folder).
+pub fn data_folder() -> Result<PathBuf, String> {
+    let (p, from) = match std::env::var_os(DATA_ENV).filter(|p| !p.is_empty()) {
+        Some(p) => (PathBuf::from(p), DATA_ENV.to_string()),
+        None => {
+            let f = data_setting_file();
+            let text = std::fs::read_to_string(&f).map_err(|_| format!("the data folder is not set ({} not found, {DATA_ENV} not set)", f.display()))?;
+            let v: serde_json::Value = serde_json::from_str(text.trim_start_matches('\u{feff}')).map_err(|e| format!("{}: {e}", f.display()))?;
+            let d = v["dossier"].as_str().filter(|s| !s.trim().is_empty()).ok_or_else(|| format!("{}: no \"dossier\"", f.display()))?;
+            (PathBuf::from(d.trim()), f.display().to_string())
+        }
+    };
+    if let Some(why) = synced_folder(&p) {
+        return Err(format!("{} ({from}) is a synced folder ({why}): refused", p.display()));
+    }
+    Ok(p)
+}
+
+/// Set the data folder (the file [`data_setting_file`]): refused for a synced folder; the folder is
+/// made if it does not exist.
+pub fn set_data_folder(p: &std::path::Path) -> Result<PathBuf, String> {
+    if !p.is_absolute() {
+        return Err(format!("{}: give a full path (D:\\vodka-bench)", p.display()));
+    }
+    if let Some(why) = synced_folder(p) {
+        return Err(format!("{} is a synced folder ({why}): choose a folder on a local disk that is not synced", p.display()));
+    }
+    std::fs::create_dir_all(p).map_err(|e| format!("{}: {e}", p.display()))?;
+    let f = data_setting_file();
+    if let Some(d) = f.parent() {
+        std::fs::create_dir_all(d).map_err(|e| format!("{}: {e}", d.display()))?;
+    }
+    std::fs::write(&f, serde_json::to_string_pretty(&serde_json::json!({"dossier": p.display().to_string()})).unwrap_or_default())
+        .map_err(|e| format!("{}: {e}", f.display()))?;
+    Ok(f)
+}
+
+#[cfg(test)]
+mod data_tests {
+    use std::path::Path;
+
+    #[test]
+    fn synced_folders_are_refused() {
+        for p in [r"C:\Users\X\Documents\vodka", r"F:\Documents", r"C:\Users\X\OneDrive\b", r"E:\SynologyDrive\b", r"G:\Google Drive\b", r"D:\MyDrive"] {
+            assert!(super::synced_folder(Path::new(p)).is_some(), "{p}");
+        }
+        for p in [r"D:\vodka-bench", r"C:\PascalVodka\bancs", r"E:\docs\bench"] {
+            assert!(super::synced_folder(Path::new(p)).is_none(), "{p}");
+        }
+        assert!(super::set_data_folder(Path::new("relative")).is_err());
+        assert!(super::set_data_folder(Path::new(r"C:\Users\X\OneDrive\b")).unwrap_err().contains("synced"));
+    }
+}
