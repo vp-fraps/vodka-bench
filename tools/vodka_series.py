@@ -832,6 +832,7 @@ def main(argv: list[str]) -> int:
         if "--rapport" not in argv:
             return 0
     if "--rapport" in argv:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))  # aussi avec python -I
         import vodka_rapport
         log(f"rapport : {vodka_rapport.write_report(out_root, REPO)}")
         return 0
@@ -934,6 +935,7 @@ def main(argv: list[str]) -> int:
         write_summary(out_root, series, results, base_name_, quiet_rec, reference_run)
     log(f"done: {out_root / 'series.json'}")
     try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))  # aussi avec python -I
         import vodka_rapport
         log(f"rapport : {vodka_rapport.write_report(out_root, REPO)}")
     except Exception as e:  # the report never fails the series
