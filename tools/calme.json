@@ -7,8 +7,7 @@
     "Discord",
     "PSExpressCore", "sldBgDwld", "Dashboard",
     "AutodeskDesktopApp", "AcWebBrowser",
-    "Creative Cloud", "Creative Cloud UI Helper", "CCXProcess", "AdobeIPCBroker",
-    "PhoneExperienceHost", "Microsoft.Media.Player"
+    "Creative Cloud", "Creative Cloud UI Helper", "CCXProcess", "AdobeIPCBroker"
   ],
   "services": ["WSearch", "SysMain", "wuauserv", "BITS", "SunshineService"],
   "never": [

@@ -314,6 +314,7 @@ def frame_stats(ms: list[float]) -> dict:
     return {"frames": n, "seconds": round(total / 1000, 2), "fps_mean": round(n / (total / 1000), 2),
             "fps_median": round(1000 / pct(0.5), 2), "ms_median": round(pct(0.5), 2), "ms_p95": round(pct(0.95), 2), "ms_p99": round(pct(0.99), 2),
             "ms_max": round(s[-1], 1), "low_1pct_fps": round(1000 / statistics.mean(worst), 2),
+            "stutters_over_2x_median": sum(1 for x in s if x > 2 * pct(0.5)),
             "hitches_over_50ms": sum(1 for x in s if x > 50), "hitches_over_100ms": sum(1 for x in s if x > 100),
             "stutter_ratio_p99_median": round(pct(0.99) / pct(0.5), 3)}
 
@@ -415,7 +416,7 @@ def summarize_config(name: str, passes: list[dict], base: list[dict], is_base: b
     qm = [p["quality"]["mad_mean"] for p in ok if (p.get("quality") or {}).get("mad_mean") is not None]
     out = {"config": name, "passes": len(passes), "valid_passes": len(ok),
            "fps_mean": m("fps_mean"), "fps_median": m("fps_median"), "low_1pct_fps": m("low_1pct_fps"), "ms_p99": m("ms_p99"),
-           "hitches_over_50ms": m("hitches_over_50ms"), "hitches_over_100ms": m("hitches_over_100ms"),
+           "stutters_over_2x_median": m("stutters_over_2x_median"), "hitches_over_100ms": m("hitches_over_100ms"),
            "quality_ssim": round(statistics.mean(q), 4) if q else None, "quality_mad": round(statistics.mean(qm), 2) if qm else None,
            "gpu_temp_c": [p.get("gpu_whole_pass", {}).get("temp_c_max") for p in passes],
            "gpu_clock_mhz": [p.get("gpu_whole_pass", {}).get("clock_mhz_mean") for p in passes],
