@@ -56,6 +56,22 @@ donnent le plancher de bruit de la mesure (même réglages). Les plans avec circ
 
 Catalogue des réglages : [docs/reglages-a-essayer.md](docs/reglages-a-essayer.md).
 
+### Durées et limites connues (14/12/2026)
+
+- Un passage court (`--short`, 4 plans, avec préchauffage dans le même processus) dure environ
+  9 minutes, du lancement à la fermeture du jeu. En 2 h 30 : une quinzaine de passages, par exemple
+  base + 3 configurations, deux tours (8 passages) et une chauffe.
+- Pendant un passage, la carte monte à 84-86 °C et sa fréquence varie de 1 340 à 1 800 MHz : d'où
+  l'alternance et le relevé de température par passage et par plan (`gpu`, `gpu_sampled`).
+- Les services (indexation, SysMain, BITS) ne s'arrêtent pas sans droits administrateur : la série
+  le note (`quiet.services[].why`) et continue.
+- Le relevé par image vient des lignes `hitch:` du journal du port ; le pilotage du banc (attente du
+  monde, plans prêts) reste sur la ligne de moyenne de 5 s. Les nombres de `frames` de la série
+  comptent les 4 plans ; le résumé de Bench (`bench_summary`) laisse de côté le plan de circulation
+  rapide (streaming).
+- Avertissement `NV_SHADER_HEAP_DEFAULT` : le tas de shaders NVIDIA de `vodka.exe` est au défaut du
+  pilote (512 Mo). Sans effet constaté ; à régler par le joueur s'il le souhaite (NVIDIA Profile Inspector).
+
 ---
 
 *Ce qui suit est le README d'origine de GTAVI-Bench.*
