@@ -2,8 +2,9 @@
 
 **vodka-bench** est un dérivé privé de **GTAVI-Bench 1.0.27** (Kiloutre et les auteurs de
 GTAVI-Bench, GPL-3.0-or-later : tout le mérite du banc lui-même leur revient), adapté au fork
-PascalVodka pour GTX 1080 Ti. Licence inchangée : GPL-3.0-or-later (`LICENSE`, `NOTICE`). Le code
-garde ses noms internes (`gtavi-bench-app`, `bench-core`...) ; seuls le nom visible et l'exe changent.
+PascalVodka pour GTX 1080 Ti. Licence inchangée : GPL-3.0-or-later (`LICENSE`). Avis de
+modification : `NOTICE` et `CHANGELOG.md` (section vodka-bench). Le code garde ses noms internes
+(`gtavi-bench-app`, `bench-core`...) ; seuls le nom visible et l'exe changent.
 
 Ce qu'il ajoute :
 
@@ -13,50 +14,108 @@ Ce qu'il ajoute :
   `LARP_HITCH_MS=1`, le port écrit alors une ligne `hitch: <ms> ms between presents` par image dans son
   journal, et le rapport la lit comme relevé par image (type `larp-hitch`, `crates/bench-core/src/framelogs.rs`).
   Médiane, centiles, 1 % bas et saccades sont alors réels, plus des moyennes de 5 s.
-- **`vodka-bench quality <passage> --reference <passage>`** : qualité d'image d'un passage contre une
-  référence, SSIM et écart moyen de luminance sur les captures de chaque plan (caméra et heure figées).
-  Les deux passages doivent garder leurs données brutes (`--keep-raw`).
-- **`--port-env`** accepte aussi les réglages du préréglage (`LARP_UPSCALER_SCALE`, `LARP_UPSCALER`...)
-  et les valeurs simples du profil (`LARP_HITCH_MS`...), pour essayer des réglages sans nouveau préréglage.
-- **Dossier de résultats par défaut** : `resultats\` à côté de l'exe (jamais Documents, synchronisé
-  sur certains PC). Fichiers du programme dans `%LOCALAPPDATA%\vodka-bench\app`.
-- **Séries pour une IA** : `tools/vodka_series.py` (ci-dessous).
+- **Écart d'image à la base** : `vodka-bench quality <passage> --reference <passage>` mesure la
+  distance des captures d'un passage à celles d'une référence (SSIM et écart moyen de luminance, plan
+  par plan, caméra et heure figées). **Ce n'est pas une qualité** : une image meilleure que la base
+  (des ombres que la base n'a pas) s'en écarte autant qu'une moins bonne. `--sheet <fichier.jpg>`
+  écrit une planche base contre configuration pour juger à l'œil. Les deux passages gardent leurs
+  données brutes (`--keep-raw`).
+- **Captures pleine taille** (`--full-stills`, par défaut dans les séries) : les plans à caméra fixe
+  gardent aussi leurs captures à la taille de sortie du jeu (`data\stills-full\`, 1920x1080, JPEG 0,95
+  sans sous-échantillonnage des couleurs, environ 1 Mo chacune), écrites après le passage, jamais
+  pendant la mesure. `quality` s'en sert quand les deux passages les ont (sinon les captures réduites
+  1280x720, qui cachent une partie du flou d'un agrandissement FSR).
+- **`--port-env`** accepte aussi les réglages du préréglage (`LARP_UPSCALER_SCALE`, `LARP_UPSCALER`...),
+  les valeurs simples du profil (`LARP_HITCH_MS`...) et les pourcentages (`LARP_DRAW_SCALE=80%` ;
+  `%VARIABLE%` reste refusé : jamais un chemin).
+- **Dossier des données** au choix de l'utilisateur (ci-dessous), jamais un dossier synchronisé.
+- **Réglages de jeu du joueur** : `--settings-from <settings.ini>` copie le fichier du menu F10 du
+  joueur (`<port>\data\<titre>\settings.ini`) dans le dossier de données du passage avant le lancement ;
+  l'original n'est que lu. Les variables (préréglage, base, configuration) passent avant lui.
+- **Séries pour une IA** et **rapport HTML** : `tools/vodka_series.py` et `tools/vodka_rapport.py` (ci-dessous).
+
+## Dossier des données
+
+Le cache de shaders du port pèse 2 à 3 Go en quelque 100 000 fichiers, et un passage 15 à 25 Mo.
+Ils vont dans un seul dossier, choisi une fois : `<dossier>\resultats\` (passages et cache, qui reste
+chaud d'une série à l'autre) et `<dossier>\series\`.
+
+```
+python tools\vodka_series.py --dossier-donnees D:\vodka-bench     (ou : vodka-bench donnees D:\vodka-bench)
+python tools\vodka_series.py --dossier-donnees                    montre le réglage
+```
+
+Le réglage est écrit dans `%LOCALAPPDATA%\vodka-bench\donnees.json` (`{"dossier": "D:\\vodka-bench"}`) ;
+la variable `VODKA_BENCH_DATA` passe avant lui. Sans réglage, une série lancée à la console demande le
+dossier et dit la place nécessaire ; sinon elle s'arrête avec un message, sans lancer de passage
+(de même `vodka-bench launch --run` sans `--output`). Refusés : Documents, OneDrive, et tout chemin
+qui contient « Synology » ou « Drive ». Avant une série, la place libre est vérifiée (3 Go pour un
+cache absent, 25 Mo par passage).
 
 ## Lancer une série (sans personne devant le PC)
 
 ```
-python tools\vodka_series.py <serie.json>            # --dry-run : montre l'ordre sans lancer
-python tools\vodka_series.py <serie.json> --resume-paused   # si la série a été tuée : reprend les programmes mis en pause
+python tools\vodka_series.py <serie.json>                  # la série ; --dry-run : montre l'ordre sans lancer
+python tools\vodka_series.py <serie.json> --resume-paused  # si la série a été tuée : reprend les programmes mis en pause
+python tools\vodka_series.py <serie.json> --recalcul       # écarts d'image, empreinte de scène et résumé à nouveau, sans jeu
+python tools\vodka_series.py <serie.json> --rapport        # <série>\rapport.html, sans jeu (écrit aussi à la fin de chaque série)
 ```
 
 Exemple : `tools/exemple-serie.json`. Chaque configuration = la base (les réglages du lanceur du
-joueur, lus dans `Run-Pascal.cmd` par `"base_from"`, ou une table `"base_env"`) + ses propres `LARP_*`.
+joueur, lus dans `Run-Pascal.cmd` par `"base_from"`, ou une table `"base_env"`) + ses propres `LARP_*`
+(`"env"`), avec un `"titre"` et une `"description"` facultatifs pour le rapport. Une configuration sans
+`"env"` autre que la base est un **témoin** : il mesure la dérive, et le rapport le compte dans la base.
+Autres clés : `"settings_from"` (le `settings.ini` du joueur), `"repeats"` (2), `"warmup_pass"`,
+`"short"`, `"full_stills"` (vrai par défaut), `"quiet"`, `"retries"`, `"pass_timeout_s"`,
+`"wait_for_game_s"`, `"output"` et `"bench_output"` (sinon le dossier des données),
+`"forbidden_output"`, `"exe"`, `"reference_run"`.
+
 Ordre alterné (base, B, C... puis ...C, B, base), un premier passage de chauffe non compté, chaque
-passage = `vodka-bench launch ... --short --keep-raw --warm-then-run --run` dans son propre processus,
-relancé une fois s'il échoue. Le jeu ne démarre pas tant qu'un `vodka.exe`, `larp.exe` ou un banc tourne
-(attente, puis arrêt de la série).
+passage = `vodka-bench launch ... --short --keep-raw --full-stills --warm-then-run --run` dans son propre
+processus, relancé une fois s'il échoue. Le jeu ne démarre pas tant qu'un `vodka.exe`, `larp.exe` ou un
+banc tourne (attente, puis arrêt de la série). Une série relancée après un plantage reprend au premier
+passage manquant (`--fresh` : tout refaire).
 
 **Mode calme** (par défaut) : les programmes de `tools/calme.json` sont suspendus (jamais tués) pendant
 la série et repris à la fin, même en cas d'erreur ; les services listés sont arrêtés seulement si Windows
 le permet sans droits administrateur (sinon c'est noté) ; mode d'alimentation « Performances élevées »,
 remis comme avant. Ce qui a été mis en pause et ce qui tournait encore est écrit dans le résultat.
 
-Résultats : `<output>\<nom>\` (par défaut `C:\PascalVodka\bancs\vodka-bench\series\<nom>`) :
-`series.json` (tout), `config-<nom>.json` (une par configuration), `passes-json\` (un par passage),
-`quality\`, `logs\`, `series-log.txt`. Les dossiers de passage du banc restent dans
-`C:\PascalVodka\bancs\vodka-bench\resultats\` (cache de shaders commun, reste chaud).
+Résultats : `<dossier des données>\series\<nom>\` : `series.json` (tout), `config-<nom>.json` (une par
+configuration), `passes-json\` (un par passage), `quality\` (écart d'image de chaque passage),
+`planches\` (base contre configuration), `logs\`, `series-log.txt`, `rapport.html` et `img\`.
+Les dossiers de passage restent dans `<dossier des données>\resultats\`.
 
 Par configuration : img/s moyen et médian, 1 % bas, ms au 99e centile, saccades (>50 ms, >100 ms),
-qualité contre la référence (SSIM, écart moyen), température et fréquence de la carte par passage,
-validité, et `vs_base.verdict` : « ecart reel » ou « bruit » (règle écrite dans le fichier).
+img/s sur les plans à caméra fixe, température et fréquence de la carte par passage, validité, et
+`vs_base.verdict` : « ecart reel » ou « bruit » (règle écrite dans le fichier), plus :
 
-La qualité : la référence est le premier passage compté de la base ; les autres passages de la base
-donnent le plancher de bruit de la mesure (même réglages). Le chiffre retenu (`quality_ssim`) ne prend
-que les plans à caméra fixe et sans circulation (`paths/standard.json` : house-yard-wide, swamp-aerial,
-swamp-village-wide ; 2 plans et 4 captures en `--short`) : les plans en mouvement, de streaming ou
-avec circulation changent d'un passage à l'autre quels que soient les réglages (mesuré le 14/12 :
-SSIM 0,3 à 0,6 entre deux passages identiques sur ces plans-là, 0,87 à 0,95 sur les plans fixes).
-Le détail par plan reste dans `quality\`. La météo n'est pas figée : bruit possible aussi.
+- **`ecart_image_base`** = 1 - SSIM contre le premier passage compté de la base (0 = même image), sur
+  les plans à caméra fixe et sans circulation (`paths/standard.json` : house-yard-wide, swamp-aerial,
+  swamp-village-wide ; 2 plans en `--short`). `vs_base.ecart_image_plancher` est l'écart des autres
+  passages de la base (mêmes réglages : personnage, invites du jeu, météo) ;
+  `ecart_image_au_dela_du_plancher` la différence. Le détail par plan reste dans `quality\`.
+  L'ancien nom (`quality_ssim`, « perte de qualité ») est abandonné : le 14/12, les ombres une image
+  sur trois donnaient 0,65 de SSIM sur la cour avec une image meilleure (des ombres au loin que la
+  base n'avait pas). Les anciens fichiers de passage se relisent, et `--recalcul` les réécrit.
+- **`vs_base.empreinte_scene`** : objets dessinés par image (`N draws/frame` des lignes de 5 s du
+  port), plan par plan, contre la base ; **alerte au-delà de 10 %** d'écart, comme le banc de
+  PascalVodka 0.8.2 entre deux passages : la scène dessinée n'est pas la même (réglage qui élimine
+  des objets, chargement du décor pas fini). Le 14/12 : ombres une image sur trois, +17,6 % dans la
+  cuisine (les cascades lointaines dessinent à nouveau les maillages).
+
+### Le rapport de série (`rapport.html`)
+
+Toujours la même forme : (1) introduction, date, passages, base et réglages du jeu, puis un tableau de
+tout ce qui a été testé (réglage, variable, ce qu'il fait, tiré de
+[docs/reglages-a-essayer.md](docs/reglages-a-essayer.md), résultat en un mot, écart en %) ; (2) une
+section par réglage notable, avec un tableau par plan : la base (passages de base et des témoins, avec
+leur fourchette), la configuration, l'écart, « au-dessus de toute la base » ou « dans l'écart de la
+base » ; (3) la page reste en texte seul : un bouton par section ouvre une visionneuse plein écran
+(onglets de plan, interrupteur base/configuration au même endroit avec la barre d'espace, loupe x2,5,
+plein écran) ; (4) les limites. Les images sont copiées dans `img\`, en chemins relatifs : le dossier se
+déplace d'un bloc. « Gain réel » : plus de 3 % et au-delà du bruit ; « petit gain » ou « perte » :
+sous ce seuil mais au-delà de toute la base sur la plupart des plans.
 
 Pression de touches : le profil `vodka` n'appuie sur A que de 10 s à 300 s après le lancement (le
 profil larp d'origine appuyait pendant 4 h, mesures comprises : un menu du jeu ouvert par un appui
@@ -78,9 +137,9 @@ Catalogue des réglages : [docs/reglages-a-essayer.md](docs/reglages-a-essayer.m
   cause du plan en mouvement (kitchen-dolly) et du plan de streaming ; sur les plans à caméra fixe, de
   0,6 à 2,5 %. D'où `fps_static_shots` et un second verdict `vs_base.static_shots`, plus fiables ;
   prévoir au moins 2 passages par configuration et ne croire qu'à des écarts de plus de 3 %.
-- Qualité entre deux passages identiques (plancher) : SSIM 0,85 sur les plans fixes sans circulation
-  (0,78 house-yard-wide, 0,92 swamp-village-wide) ; le personnage et les invites du jeu changent d'un
-  passage à l'autre. Une perte de qualité ne compte que nettement sous ce plancher.
+- Écart d'image entre passages réglés comme la base (série essais-1412, captures réduites) : 0,08 à
+  0,13 sur les plans fixes sans circulation ; le personnage et les invites du jeu changent d'un passage
+  à l'autre. Un écart ne compte que nettement au-dessus, et il ne dit pas si l'image est meilleure.
 - Coût du relevé image par image (`LARP_HITCH_MS=1`) : non mesurable, sous le bruit (moins de 2 %).
 - Les services (indexation, SysMain, BITS) ne s'arrêtent pas sans droits administrateur : la série
   le note (`quiet.services[].why`) et continue.
@@ -90,6 +149,19 @@ Catalogue des réglages : [docs/reglages-a-essayer.md](docs/reglages-a-essayer.m
   rapide (streaming).
 - Avertissement `NV_SHADER_HEAP_DEFAULT` : le tas de shaders NVIDIA de `vodka.exe` est au défaut du
   pilote (512 Mo). Sans effet constaté ; à régler par le joueur s'il le souhaite (NVIDIA Profile Inspector).
+
+### Pas encore vérifié en jeu (14/12/2026, soir)
+
+Vérifié par les tests (Rust et Python), par `--dry-run` et en recalculant la série essais-1412 sur ses
+passages existants ; à voir au prochain passage réel :
+
+- les captures pleine taille (`stills-full\`) : écrites à la fin du passage, taille et poids réels,
+  temps ajouté après la mesure ;
+- `--settings-from` : que le port relise bien la copie du `settings.ini` (et ce qu'il en réécrit), et
+  que le préréglage passe avant (agrandisseur, génération d'images) ;
+- `LARP_DRAW_SCALE=80%` passé au port et lu par lui (le refus est corrigé, l'effet n'est pas mesuré) ;
+- la visionneuse du rapport généré (reprise telle quelle du modèle testé dans Chrome ; non ouverte
+  dans un navigateur ici).
 
 ---
 

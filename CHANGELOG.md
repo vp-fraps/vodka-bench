@@ -4,6 +4,55 @@ All notable changes to GTAVI-Bench. The format follows [Keep a Changelog](https:
 and versions follow [Semantic Versioning](https://semver.org/). The version is set in one place:
 `[workspace.package] version` in `Cargo.toml`.
 
+## vodka-bench (dérivé de GTAVI-Bench 1.0.27) - 2026-12-14
+
+Dérivé privé de GTAVI-Bench 1.0.27 (Kiloutre et les auteurs de GTAVI-Bench, GPL-3.0-or-later),
+modifié à partir du 14/12/2026 pour le fork PascalVodka GTX 1080 Ti. Licence inchangée.
+
+**Non vérifié en jeu pour la seconde partie** (captures pleine taille, `--settings-from`, valeurs en %,
+rapport) : vérifié par les tests (bench-core 408, bench-win 155 dont 3 échecs propres à ce PC, ETW et
+compteurs PDH en français, sans lien avec ces changements ; app ; Python 7), par `--dry-run` et en
+recalculant la série essais-1412 sur ses passages existants.
+
+Première partie (14/12, après-midi) :
+
+- Nom et exe `vodka-bench` ; profil `vodka` (reconnaît `vodka.exe`) ; relevé image par image par les
+  lignes `hitch:` du port (`LARP_HITCH_MS=1`) ; `--port-env` accepte les réglages du préréglage et
+  les valeurs simples du profil ; résultats par défaut hors de Documents.
+- `vodka-bench quality` : SSIM et écart moyen des captures de chaque plan contre un passage de référence.
+- `tools/vodka_series.py` : séries A/B alternées sans personne, mode calme (`tools/calme.json`),
+  reprise après plantage, verdict « écart réel » ou « bruit », img/s des plans à caméra fixe.
+- Profil `vodka` : appuis sur A de 10 s à 300 s seulement (un menu du jeu apparaissait sur les captures).
+
+Seconde partie (14/12, soir) :
+
+- **Valeurs en pourcentage acceptées par `--port-env`** (`LARP_DRAW_SCALE=80%` était refusé : « a
+  port switch's value is never a path »). Un seul `%`, en dernier, après un nombre ; `%VARIABLE%`
+  reste refusé. `80%%` de `Run-Pascal.cmd` se lit `80%`. Le test des réglages du préréglage, resté sur
+  la règle de GTAVI-Bench, est mis à jour.
+- **Captures pleine taille** (`--full-stills`, `[output] full_stills`, par défaut dans les séries) :
+  les plans à caméra fixe gardent aussi leurs captures à la taille de sortie du jeu
+  (`data\stills-full\`, JPEG 0,95 4:4:4, ramenées de la fenêtre 2560x1440 à 1920x1080 en Lanczos-3),
+  gardées en mémoire pendant la mesure et écrites après. `quality` s'en sert quand les deux passages
+  les ont, comparées jusqu'à 1920 de large ; `--sheet` écrit une planche base contre configuration.
+- **« Écart d'image à la base »** au lieu de « perte de qualité » : `ecart_image_base` = 1 - SSIM,
+  `ecart_image_plancher`, `ecart_image_au_dela_du_plancher` et une note : c'est une distance, pas une
+  qualité. Les anciens fichiers de passage (`quality`) se relisent ; `--recalcul` les réécrit.
+- **Dossier des données au choix** : `VODKA_BENCH_DATA` ou `%LOCALAPPDATA%\vodka-bench\donnees.json`,
+  réglé par `--dossier-donnees` (séries) ou `vodka-bench donnees` ; la série le demande à la console,
+  sinon s'arrête avec un message et la place nécessaire ; refus de Documents, OneDrive, Synology,
+  Drive ; place libre vérifiée. Plus de chemin `C:\PascalVodka\bancs` codé en dur.
+- **Réglages de jeu du joueur** : `--settings-from` (`"settings_from"` dans une série) copie le
+  `settings.ini` du menu F10 dans le dossier de données du passage avant le lancement ; l'original
+  n'est que lu ; le rapport dit quelle base de réglages a servi.
+- **Empreinte de scène** : objets dessinés par image et par plan (lignes de 5 s du port), comparés à
+  la base, alerte au-delà de 10 % (comme le banc de PascalVodka 0.8.2, dont le script n'a pas été lu
+  ici : la règle vient de sa description).
+- **Rapport HTML de série** (`--rapport`, et à la fin de chaque série) : introduction et tableau de
+  tout ce qui a été testé, une section par réglage notable avec un tableau par plan (base et témoins,
+  fourchette), page en texte seul et visionneuse plein écran reprise du modèle du 14/12, limites.
+- Catalogue `docs/reglages-a-essayer.md` : six réglages du fork ajoutés, résultats du 14/12.
+
 ## [1.0.27] - 2026-12-06
 
 **Not run in game.** Tests run on this source: bench-core 513, bench-win 153 (4 ignored), app 119 + 8, Python 104, JavaScript 58, and the end-to-end tests with the test game (crash at end 3, title 6, run 1, crash relaunch 3, result file 3, warnings 2, presents 1, now-fps 1, camera pin 3; watchdog, short run, relaunch and press probe passed on 1.0.26 with the same runner; bench-core, bench-win, app and result file rerun after the JPEG change); 0 failed. New: an end-to-end test that makes the test game crash during the last shot, after it, and before it (1.0.26's crash-at-end change, released without a test pass, works as described).

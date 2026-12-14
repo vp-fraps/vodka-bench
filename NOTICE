@@ -1,3 +1,9 @@
+vodka-bench
+Modified version of GTAVI-Bench 1.0.27 (Kiloutre and the GTAVI-Bench authors), changed from
+2026-12-14 for the PascalVodka fork for GTX 1080 Ti. Licensed under GPL-3.0-or-later, as the
+original (see LICENSE). The changes are listed in CHANGELOG.md ("vodka-bench" section) and in
+README.md; files changed carry a "vodka-bench" mark where the change is made.
+
 GTAVI-Bench
 Copyright the GTAVI-Bench authors. Licensed under GPL-3.0-or-later (see LICENSE).
 
