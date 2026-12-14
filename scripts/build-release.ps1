@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Release build of dist\GTAVI-Bench.exe without build-machine paths inside it.
+# Release build of dist\vodka-bench.exe without build-machine paths inside it.
+# vodka-bench: the exe is the app's [[bin]] name, vodka-bench.exe (was GTAVI-Bench.exe).
 #   .\scripts\build-release.ps1 [-Jobs 4]
 # Runs the same way on a developer machine and on a GitHub Actions windows runner (pwsh or
 # Windows PowerShell 5.1).
@@ -15,6 +16,7 @@
 param([int]$Jobs = 0)
 $ErrorActionPreference = "Stop"
 $repo = Split-Path -Parent $PSScriptRoot
+$exeName = "vodka-bench.exe"   # vodka-bench: app/src-tauri/Cargo.toml [[bin]] name
 $userProfile = $env:USERPROFILE
 $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $userProfile ".cargo" }
 $rustupHome = if ($env:RUSTUP_HOME) { $env:RUSTUP_HOME } else { Join-Path $userProfile ".rustup" }
@@ -50,7 +52,7 @@ try {
     if ($LASTEXITCODE) { throw "cargo metadata failed" }
     $targetDir = ($meta | Out-String | ConvertFrom-Json).target_directory
     if (-not $targetDir) { throw "cargo metadata gave no target_directory" }
-    $src = Join-Path $targetDir "release\GTAVI-Bench.exe"
+    $src = Join-Path $targetDir "release\$exeName"
     Write-Host "target directory: $targetDir"
     # Remove the old exe first so cargo must link a new one, and remember when the build started.
     if (Test-Path -LiteralPath $src) { Remove-Item -Force -LiteralPath $src }
@@ -68,7 +70,7 @@ if ($written -lt $buildStart) {
 }
 $dist = Join-Path $repo "dist"
 New-Item -ItemType Directory -Force $dist | Out-Null
-$dst = Join-Path $dist "GTAVI-Bench.exe"
+$dst = Join-Path $dist $exeName
 Copy-Item -Force $src $dst
 
 $bytes = [System.IO.File]::ReadAllBytes($dst)
@@ -98,13 +100,13 @@ foreach ($base in @($userProfile, $cargoHome, $rustupHome, $repo)) {
     }
 }
 $hash = (Get-FileHash -Algorithm SHA256 $dst).Hash.ToLower()
-"{0}  GTAVI-Bench.exe  ({1} bytes)" -f $hash, $bytes.Length
+"{0}  {1}  ({2} bytes)" -f $hash, $exeName, $bytes.Length
 if ($leaks.Count) { throw "exe still contains a build-machine path: $($leaks -join '; ')" }
 Write-Host "scrub check: no user-profile, cargo, rustup or repository path found (UTF-8 and UTF-16, both slash forms, either case)"
 
 # SHA256SUMS in the self-update's format; LF only, no byte-order mark.
 $sums = Join-Path $dist "SHA256SUMS"
-[System.IO.File]::WriteAllText($sums, "$hash  GTAVI-Bench.exe`n", (New-Object System.Text.UTF8Encoding($false)))
+[System.IO.File]::WriteAllText($sums, "$hash  $exeName`n", (New-Object System.Text.UTF8Encoding($false)))
 
 # The exe must report the version in Cargo.toml (the single source of truth). It is a windowed
 # program, so its output is asked for through a file.
