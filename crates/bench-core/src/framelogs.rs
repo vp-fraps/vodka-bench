@@ -263,8 +263,29 @@ pub fn read_counted(kind: &str, text: &str, spec: &serde_json::Value, origin_s: 
             let o = origin_s.ok_or("present-trace needs frames_epoch_origin_s")?;
             Ok((read_present_trace(text, o, spec.get("column").and_then(|v| v.as_u64()).unwrap_or(4) as usize), 0))
         }
+        "larp-hitch" => Ok((read_larp_hitch(text), 0)),
         k => Err(format!("no per-frame reader for frame log kind '{k}'")),
     }
+}
+
+/// vodka-bench: PascalVodka/larp with `LARP_HITCH_MS=1` logs one line per present through tracing
+/// (`<UTC stamp>Z ... hitch: <ms> ms between presents: ...`): one frame per line, at its stamp.
+pub fn read_larp_hitch(text: &str) -> Vec<(f64, f64)> {
+    static H: OnceLock<regex::Regex> = OnceLock::new();
+    let r = re(&H, r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?)Z.*?hitch: ([\d.]+) ms between presents");
+    let mut out = vec![];
+    for line in text.lines() {
+        if !line.contains("hitch: ") {
+            continue;
+        }
+        let line = strip_ansi(line);
+        let Some(m) = r.captures(&line) else { continue };
+        let Ok(t) = chrono::NaiveDateTime::parse_from_str(&m[1], "%Y-%m-%dT%H:%M:%S%.f") else { continue };
+        let Ok(ms) = m[2].parse::<f64>() else { continue };
+        let us = t.and_utc().timestamp_micros();
+        out.push((us as f64 / 1e6, ms));
+    }
+    out
 }
 
 // ---------------------------------------------------------------- PresentMon CSV

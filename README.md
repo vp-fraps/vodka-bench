@@ -1,3 +1,65 @@
+# vodka-bench
+
+**vodka-bench** est un dérivé privé de **GTAVI-Bench 1.0.27** (Kiloutre et les auteurs de
+GTAVI-Bench, GPL-3.0-or-later : tout le mérite du banc lui-même leur revient), adapté au fork
+PascalVodka pour GTX 1080 Ti. Licence inchangée : GPL-3.0-or-later (`LICENSE`, `NOTICE`). Le code
+garde ses noms internes (`gtavi-bench-app`, `bench-core`...) ; seuls le nom visible et l'exe changent.
+
+Ce qu'il ajoute :
+
+- **Profil `vodka`** (variante de `adapters/larp.toml`) : reconnaît `vodka.exe` directement
+  (PascalVodka et VODKA), sans copie renommée en `larp.exe`.
+- **Relevé image par image** sur les PC où Bench ne lit pas les événements d'affichage : le profil met
+  `LARP_HITCH_MS=1`, le port écrit alors une ligne `hitch: <ms> ms between presents` par image dans son
+  journal, et le rapport la lit comme relevé par image (type `larp-hitch`, `crates/bench-core/src/framelogs.rs`).
+  Médiane, centiles, 1 % bas et saccades sont alors réels, plus des moyennes de 5 s.
+- **`vodka-bench quality <passage> --reference <passage>`** : qualité d'image d'un passage contre une
+  référence, SSIM et écart moyen de luminance sur les captures de chaque plan (caméra et heure figées).
+  Les deux passages doivent garder leurs données brutes (`--keep-raw`).
+- **`--port-env`** accepte aussi les réglages du préréglage (`LARP_UPSCALER_SCALE`, `LARP_UPSCALER`...)
+  et les valeurs simples du profil (`LARP_HITCH_MS`...), pour essayer des réglages sans nouveau préréglage.
+- **Dossier de résultats par défaut** : `resultats\` à côté de l'exe (jamais Documents, synchronisé
+  sur certains PC). Fichiers du programme dans `%LOCALAPPDATA%\vodka-bench\app`.
+- **Séries pour une IA** : `tools/vodka_series.py` (ci-dessous).
+
+## Lancer une série (sans personne devant le PC)
+
+```
+python tools\vodka_series.py <serie.json>            # --dry-run : montre l'ordre sans lancer
+python tools\vodka_series.py <serie.json> --resume-paused   # si la série a été tuée : reprend les programmes mis en pause
+```
+
+Exemple : `tools/exemple-serie.json`. Chaque configuration = la base (les réglages du lanceur du
+joueur, lus dans `Run-Pascal.cmd` par `"base_from"`, ou une table `"base_env"`) + ses propres `LARP_*`.
+Ordre alterné (base, B, C... puis ...C, B, base), un premier passage de chauffe non compté, chaque
+passage = `vodka-bench launch ... --short --keep-raw --warm-then-run --run` dans son propre processus,
+relancé une fois s'il échoue. Le jeu ne démarre pas tant qu'un `vodka.exe`, `larp.exe` ou un banc tourne
+(attente, puis arrêt de la série).
+
+**Mode calme** (par défaut) : les programmes de `tools/calme.json` sont suspendus (jamais tués) pendant
+la série et repris à la fin, même en cas d'erreur ; les services listés sont arrêtés seulement si Windows
+le permet sans droits administrateur (sinon c'est noté) ; mode d'alimentation « Performances élevées »,
+remis comme avant. Ce qui a été mis en pause et ce qui tournait encore est écrit dans le résultat.
+
+Résultats : `<output>\<nom>\` (par défaut `C:\PascalVodka\bancs\vodka-bench\series\<nom>`) :
+`series.json` (tout), `config-<nom>.json` (une par configuration), `passes-json\` (un par passage),
+`quality\`, `logs\`, `series-log.txt`. Les dossiers de passage du banc restent dans
+`C:\PascalVodka\bancs\vodka-bench\resultats\` (cache de shaders commun, reste chaud).
+
+Par configuration : img/s moyen et médian, 1 % bas, ms au 99e centile, saccades (>50 ms, >100 ms),
+qualité contre la référence (SSIM, écart moyen), température et fréquence de la carte par passage,
+validité, et `vs_base.verdict` : « ecart reel » ou « bruit » (règle écrite dans le fichier).
+
+La qualité : la référence est le premier passage compté de la base ; les autres passages de la base
+donnent le plancher de bruit de la mesure (même réglages). Les plans avec circulation
+(`dynamic_content: traffic` dans `paths/standard.json`) et la météo, non figée, ajoutent du bruit.
+
+Catalogue des réglages : [docs/reglages-a-essayer.md](docs/reglages-a-essayer.md).
+
+---
+
+*Ce qui suit est le README d'origine de GTAVI-Bench.*
+
 <p align="center"><img src="docs/media/darner-run.gif" alt="A full GTAVI-Bench run (16 shots) on the Darner layer, 20x speed" width="560"></p>
 
 <p align="center"><img src="docs/media/arbor-result.png" alt="GTAVI-Bench result image from a PortWatch run on the Arbor build" width="560"></p>

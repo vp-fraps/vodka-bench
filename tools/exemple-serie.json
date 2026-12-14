@@ -1,0 +1,23 @@
+{
+ "name": "echelle-fsr",
+ "layer": "C:\\PascalVodka\\gtx1080ti\\vodka.exe",
+ "game": "C:\\Games\\Grand Theft Auto VI\\game",
+ "preset": "gtx1080ti-series-s-fsr",
+ "base_from": "C:\\PascalVodka\\gtx1080ti\\Run-Pascal.cmd",
+ "base": "base",
+ "configs": [
+  {"name": "base", "env": {}},
+  {"name": "echelle-080", "env": {"LARP_UPSCALER_SCALE": "0.8"}},
+  {"name": "ombres-1-sur-3", "env": {"LARP_SHADOW_FAR_EVERY": "3"}}
+ ],
+ "repeats": 2,
+ "warmup_pass": true,
+ "short": true,
+ "quiet": true,
+ "retries": 1,
+ "pass_timeout_s": 2400,
+ "wait_for_game_s": 1800,
+ "exe": "C:\\Dev\\vodka-bench\\target\\release\\vodka-bench.exe",
+ "output": "C:\\PascalVodka\\bancs\\vodka-bench\\series",
+ "bench_output": "C:\\PascalVodka\\bancs\\vodka-bench\\resultats"
+}

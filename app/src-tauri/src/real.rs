@@ -212,8 +212,12 @@ impl RealService {
         self.opts.scenario.clone().unwrap_or_else(|| SCENARIO.into())
     }
 
+    /// vodka-bench: never Documents (synced folders on the player's PC): `resultats\` beside the exe.
     pub fn default_output(&self) -> PathBuf {
-        platform::documents_dir().join("GTAVI-Bench")
+        match std::env::current_exe().ok().and_then(|e| e.parent().map(|d| d.join("resultats"))) {
+            Some(d) => d,
+            None => platform::documents_dir().join("vodka-bench"),
+        }
     }
 
     /// The custom presets (`<home>\presets\<name>.toml`).

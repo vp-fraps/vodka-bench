@@ -10,7 +10,7 @@ use std::sync::mpsc;
 use std::sync::{Arc, Mutex};
 
 #[derive(Parser, Debug)]
-#[command(name = "GTAVI-Bench", version, about = "Game benchmark harness: launcher, reports, checks, comparisons.")]
+#[command(name = "vodka-bench", version, about = "Game benchmark harness: launcher, reports, checks, comparisons.")]
 pub struct Cli {
     #[command(subcommand)]
     pub cmd: Cmd,
@@ -46,6 +46,17 @@ pub enum Cmd {
     ReportFromRun(ReportFromRunArgs),
     /// A run's score; --image writes its result image, --html its one file, --from re-reads a run's HTML
     Report(ReportArgs),
+    /// vodka-bench: picture quality of a run against a reference run (SSIM and mean difference of
+    /// each shot's stills; both runs made with --keep-raw). JSON on stdout or in --output
+    Quality {
+        /// The run folder to judge
+        run: PathBuf,
+        /// The reference run folder
+        #[arg(long)]
+        reference: PathBuf,
+        #[arg(short, long)]
+        output: Option<PathBuf>,
+    },
     /// Identify a port folder or executable and show its capabilities
     Detect {
         path: PathBuf,
@@ -358,6 +369,15 @@ fn dispatch(svc: &dyn Service, cmd: Cmd, out: &mut dyn Write) -> Result<i32, Box
                 }
                 Ok(1)
             }
+        }
+        Cmd::Quality { run, reference, output } => {
+            let v = crate::quality::compare(&run, &reference)?;
+            let text = serde_json::to_string_pretty(&v)?;
+            match output {
+                Some(o) => std::fs::write(&o, text)?,
+                None => writeln!(out, "{text}")?,
+            }
+            Ok(0)
         }
         Cmd::Detect { path, json } => {
             let d = svc.detect_layer(&path)?;

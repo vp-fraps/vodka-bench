@@ -779,7 +779,7 @@ fn load_native(folder: &Path) -> Result<RunData, String> {
     }
     let flog = folder.join(spec.get("file").and_then(|v| v.as_str()).unwrap_or("frames.csv"));
     let kind = spec.get("kind").and_then(|v| v.as_str()).unwrap_or("");
-    if ["csv-header", "frame-epoch-us", "present-trace"].contains(&kind) && flog.is_file() {
+    if ["csv-header", "frame-epoch-us", "present-trace", "larp-hitch"].contains(&kind) && flog.is_file() {
         // 1.0.19: unreadable rows are skipped and counted (FRAME_ROWS_SKIPPED), never fatal; a log
         // with no readable row is no per-frame source (the summary lines or the present events are)
         let (frames, skipped) = framelogs::read_counted(kind, &read_text(&flog), &spec, origin)?;

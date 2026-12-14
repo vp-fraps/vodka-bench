@@ -835,3 +835,23 @@ sha256 = "e38db5112e8a9071894b4fecd6d749730dc98de21622a5fe36bce99d6212c165"
 commit = "9edb5453f162a2b2ace9233857a95839c0b6a4a4"
 repo = "https://github.com/Androtim/MiniVI"
 
+
+[[variant]]                     # vodka-bench: PascalVodka / VODKA (larp-based, vodka.exe), the player's GTX 1080 Ti fork
+id = "vodka"
+status = "unverified"
+title = "PascalVodka / VODKA (larp-based, vodka.exe): run --execute, LARP_* switches, one 'hitch:' line per present (LARP_HITCH_MS=1)"
+[variant.detect]
+exe_names = ["vodka.exe"]
+exe_dirs = ["", "bin", "target/release"]
+priority = 8
+exe_strings_required = ["LARP_INPUT_SCRIPT", "LARP_HITCH_MS"]
+[variant.detect.exe_strings]
+"pascalvodka" = 4
+"LARP_HITCH_MS" = 2
+"LARP_SKIP_SHADOW_MESH" = 2
+[variant.launch.env]
+"{P}_HITCH_MS" = "1"            # one line per present at or above 1 ms: every frame (read after the run as the per-frame log)
+[variant.frame_log]
+kind = "larp-hitch"
+file = "stdout.txt"
+note = "PascalVodka's 'hitch: <ms> ms between presents' tracing lines (UTC stamps), one per present with LARP_HITCH_MS=1; read by the report after the run (navigation still uses the 5 s stats line)"

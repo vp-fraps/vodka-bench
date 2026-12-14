@@ -1188,7 +1188,12 @@ fn tool_switches(profile: &layers::Profile) -> Vec<(String, &'static str)> {
     let mut out: Vec<(String, &'static str)> = vec![];
     let launch = &profile.data["launch"];
     for t in ["env", "set"] {
-        for k in launch[t].as_object().into_iter().flatten().map(|(k, _)| k) {
+        for (k, v) in launch[t].as_object().into_iter().flatten() {
+            // vodka-bench: a plain value the profile sets (no folder, no placeholder: LARP_HITCH_MS,
+            // LARP_SKIP_INTRO, LARP_LANGUAGE...) may be changed per run with --port-env
+            if v.as_str().is_some_and(|s| !s.contains('{') && !s.contains('\\') && !s.contains('/')) && k != "NO_COLOR" && !k.ends_with("_LOG") {
+                continue;
+            }
             out.push((k.to_uppercase(), OWN));
         }
     }
@@ -1198,11 +1203,9 @@ fn tool_switches(profile: &layers::Profile) -> Vec<(String, &'static str)> {
             out.push((k.to_uppercase(), OWN));
         }
     }
-    for m in profile.data["map"].as_array().into_iter().flatten() {
-        if let Some(k) = m["key"].as_str().filter(|s| !s.is_empty()) {
-            out.push((k.to_uppercase(), PRESET));
-        }
-    }
+    // vodka-bench: the preset's switches (LARP_UPSCALER_SCALE, LARP_RESOLUTION...) may be changed
+    // per run with --port-env, after the preset's (the report says PORT_SWITCHES_SET)
+    let _ = PRESET;
     fn walk(v: &Value, out: &mut Vec<(String, &'static str)>) {
         match v {
             Value::Object(o) => for (k, x) in o {
@@ -6255,7 +6258,12 @@ fn run_once(ctx: &Ctx, ctl: &Arc<RunCtl>, sink: &Arc<dyn RunSink>, delivery: &Ar
             .or_else(|| (caps["frame_log"] == "frame-epoch-us").then(|| prof.data["frame_log"]["switch"].as_str()).flatten()
                 .and_then(|sw| lp.files.get(&sw.to_lowercase())).map(PathBuf::from)
                 .filter(|p| p.is_file() && p.parent() == Some(run_dir.as_path()))
-                .map(|p| json!({"kind": "frame-epoch-us", "file": p.file_name().map(|n| n.to_string_lossy().into_owned())})));
+                .map(|p| json!({"kind": "frame-epoch-us", "file": p.file_name().map(|n| n.to_string_lossy().into_owned())})))
+            // vodka-bench: one 'hitch:' line per present in the play log (LARP_HITCH_MS=1), read after the run
+            .or_else(|| (prof.data["frame_log"]["kind"] == "larp-hitch").then(|| ()).and_then(|_| {
+                let f = run_dir.join("stdout.txt");
+                f.is_file().then(|| json!({"kind": "larp-hitch", "file": "stdout.txt"}))
+            }));
         let alignment = frames_watch.map(|f| serde_json::to_value(f.alignment()).unwrap_or(json!({}))).unwrap_or(json!({}));
         let mut clock = alignment.as_object().cloned().unwrap_or_default();
         clock.insert("log_local".into(), serde_json::to_value(log_local).unwrap_or(Value::Null));

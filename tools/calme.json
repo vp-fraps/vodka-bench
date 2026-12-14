@@ -1,0 +1,22 @@
+{
+  "_note": "Mode calme de vodka_series.py : programmes mis en pause (suspendus, jamais tues) pendant une serie, repris a la fin ; services arretes seulement si Windows le permet sans droits administrateur. Noms de processus sans .exe, casse ignoree.",
+  "pause": [
+    "cloud-drive-daemon", "cloud-drive-ui", "cloud-drive-connect",
+    "uTorrent", "ollama", "ollama app", "ollama_llama_server",
+    "EpicGamesLauncher", "EpicWebHelper",
+    "Discord",
+    "PSExpressCore", "sldBgDwld", "Dashboard",
+    "AutodeskDesktopApp", "AcWebBrowser",
+    "Creative Cloud", "Creative Cloud UI Helper", "CCXProcess", "AdobeIPCBroker",
+    "PhoneExperienceHost", "Microsoft.Media.Player"
+  ],
+  "services": ["WSearch", "SysMain", "wuauserv", "BITS", "SunshineService"],
+  "never": [
+    "Code", "claude", "node", "wsl", "wslhost", "wslservice", "vmmem", "vmmemWSL", "vmwp",
+    "chrome", "firefox", "explorer", "nvcontainer", "nvdisplay.container", "NVIDIA Overlay",
+    "dwm", "csrss", "winlogon", "lsass", "services", "svchost", "System", "smss", "wininit",
+    "fontdrvhost", "audiodg", "conhost", "powershell", "pwsh", "cmd", "bash", "python", "py",
+    "vodka", "larp", "vodka-bench", "GTAVI-Bench", "WindowsTerminal", "OpenConsole"
+  ],
+  "power_plan": "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c"
+}

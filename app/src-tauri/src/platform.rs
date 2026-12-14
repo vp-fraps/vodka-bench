@@ -3,7 +3,7 @@
 
 use std::path::PathBuf;
 
-pub const APP: &str = "GTAVI-Bench";
+pub const APP: &str = "vodka-bench";
 pub const WEBVIEW2_URL: &str = "https://developer.microsoft.com/microsoft-edge/webview2/";
 
 /// `%LOCALAPPDATA%\GTAVI-Bench\app` (config, remembered choices, caches, logs); `$GTAVI_BENCH_HOME`
