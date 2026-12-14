@@ -1,7 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """vodka-bench: a series of benchmark passes over several configurations, with nobody at the PC.
 
-    python tools/vodka_series.py <series.json> [--dry-run] [--resume-paused]
+    python tools/vodka_series.py <series.json> [--dry-run] [--resume-paused] [--fresh]
+
+Run again after a crash: passes already finished (passes-json/<n>-<config>.json) are reused, the
+series goes on from the first missing one (--fresh runs them all again).
 
 Each configuration is the base (the player's launcher settings, read from Run-Pascal.cmd, or a
 "base_env" table) plus its own LARP_* switches. Passes alternate (A B C ... then ... C B A, so a
@@ -370,6 +373,7 @@ def read_run(run: Path, sampler: GpuSampler) -> dict:
 
 def quality(S: dict, run: str, ref: str, out_file: Path) -> dict | None:
     exe = Path(S.get("exe") or DEFAULT_EXE)
+    out_file.parent.mkdir(parents=True, exist_ok=True)
     r = subprocess.run([str(exe), "quality", run, "--reference", ref, "--output", str(out_file)], capture_output=True, text=True,
                        creationflags=NO_WINDOW, errors="replace")
     if r.returncode or not out_file.is_file():
@@ -411,7 +415,9 @@ def verdict(base: list[dict], cand: list[dict]) -> dict:
 
 def summarize_config(name: str, passes: list[dict], base: list[dict], is_base: bool) -> dict:
     ok = [p for p in passes if p.get("valid")]
-    m = lambda k: round(statistics.mean([p["frames"][k] for p in ok if p.get("frames", {}).get(k) is not None]), 2) if ok else None
+    def m(k):
+        v = [p["frames"][k] for p in ok if (p.get("frames") or {}).get(k) is not None]
+        return round(statistics.mean(v), 2) if v else None
     q = [p["quality"]["ssim_mean"] for p in ok if (p.get("quality") or {}).get("ssim_mean") is not None]
     qm = [p["quality"]["mad_mean"] for p in ok if (p.get("quality") or {}).get("mad_mean") is not None]
     out = {"config": name, "passes": len(passes), "valid_passes": len(ok),
@@ -501,6 +507,19 @@ def main(argv: list[str]) -> int:
                 series["stopped"] = "the game was running"
                 break
             rec = None
+            done_file = out_root / "passes-json" / f"{label}.json"
+            if done_file.is_file() and "--fresh" not in argv:
+                old_rec = json.loads(done_file.read_text(encoding="utf-8"))
+                if old_rec.get("run_folder") and old_rec.get("exit_code") == 0:
+                    log(f"pass {label}: already done ({old_rec['run_folder']}), reused")
+                    if (old_rec.get("quality") or {}).get("reference"):
+                        reference_run = old_rec["run_folder"]
+                    elif reference_run and not c.get("_warmup") and (not old_rec.get("quality") or "error" in old_rec["quality"]):
+                        old_rec["quality"] = quality(S, old_rec["run_folder"], reference_run, out_root / "quality" / f"{label}.json")
+                        done_file.write_text(json.dumps(old_rec, indent=1), encoding="utf-8")
+                    if not c.get("_warmup"):
+                        results[c["name"]].append(old_rec)
+                    continue
             for attempt in range(1 + int(S.get("retries", 1))):
                 log(f"pass {label} (attempt {attempt + 1}): {env_of(c)}")
                 rec = run_pass(S, c, env_of(c), out_root, label)
@@ -536,6 +555,13 @@ def main(argv: list[str]) -> int:
 
 
 def write_summary(out_root: Path, series: dict, results: dict, base_name_: str, quiet_rec, reference_run):
+    try:
+        _write_summary(out_root, series, results, base_name_, quiet_rec, reference_run)
+    except Exception as e:  # a summary bug never stops the series: the pass files are already written
+        log(f"summary not written: {e!r}")
+
+
+def _write_summary(out_root: Path, series: dict, results: dict, base_name_: str, quiet_rec, reference_run):
     base = results.get(base_name_, [])
     configs = {}
     for name, passes in results.items():
