@@ -73,6 +73,15 @@ Catalogue des réglages : [docs/reglages-a-essayer.md](docs/reglages-a-essayer.m
   base + 3 configurations, deux tours (8 passages) et une chauffe.
 - Pendant un passage, la carte monte à 84-86 °C et sa fréquence varie de 1 340 à 1 800 MHz : d'où
   l'alternance et le relevé de température par passage et par plan (`gpu`, `gpu_sampled`).
+- Répétabilité mesurée (passages courts, réglages du lanceur, mode calme) : deux passages identiques
+  diffèrent de 1,6 % (18,16 / 18,45 img/s) à 7 % (17,28 / 18,50) en moyenne sur les 4 plans, surtout à
+  cause du plan en mouvement (kitchen-dolly) et du plan de streaming ; sur les plans à caméra fixe, de
+  0,6 à 2,5 %. D'où `fps_static_shots` et un second verdict `vs_base.static_shots`, plus fiables ;
+  prévoir au moins 2 passages par configuration et ne croire qu'à des écarts de plus de 3 %.
+- Qualité entre deux passages identiques (plancher) : SSIM 0,85 sur les plans fixes sans circulation
+  (0,78 house-yard-wide, 0,92 swamp-village-wide) ; le personnage et les invites du jeu changent d'un
+  passage à l'autre. Une perte de qualité ne compte que nettement sous ce plancher.
+- Coût du relevé image par image (`LARP_HITCH_MS=1`) : non mesurable, sous le bruit (moins de 2 %).
 - Les services (indexation, SysMain, BITS) ne s'arrêtent pas sans droits administrateur : la série
   le note (`quiet.services[].why`) et continue.
 - Le relevé par image vient des lignes `hitch:` du journal du port ; le pilotage du banc (attente du

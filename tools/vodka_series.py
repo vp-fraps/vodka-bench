@@ -361,6 +361,11 @@ def read_run(run: Path, sampler: GpuSampler) -> dict:
             pooled += ms
         shots.append(rec)
     out["shots"] = shots
+    # the static-camera shots alone: the moving and streaming ones vary most from pass to pass
+    # (14/12/2026: 7 % between two identical passes on all 4 short shots, 0.6-2.5 % on the static ones)
+    static = static_shots()
+    st = [s["frames"]["fps_mean"] for s in shots if s["shot"] in static and (s.get("frames") or {}).get("fps_mean")]
+    out["fps_static_shots"] = round(statistics.mean(st), 3) if st else None
     out["frames"] = frame_stats(pooled)
     if not pooled and out["bench_summary"].get("mean_fps"):
         out["frames"] = {"fps_mean": out["bench_summary"]["mean_fps"], "source": "bench (5 s averages: no per-frame lines)"}
@@ -387,6 +392,14 @@ def quality(S: dict, run: str, ref: str, out_file: Path) -> dict | None:
             "clean_shots": sorted(x["shot"] for x in cs),
             "ssim_all_shots": q.get("ssim_mean"), "mad_all_shots": q.get("mad_mean"), "stills": q.get("stills_compared"),
             "per_shot": {x["shot"]: x.get("ssim") for x in q.get("shots", [])}, "file": str(out_file)}
+
+
+def static_shots() -> set[str]:
+    try:
+        d = json.loads((REPO / "paths" / "standard.json").read_text(encoding="utf-8"))
+        return {x["id"] for x in d["shots"] if x.get("camera") == "static"}
+    except Exception:
+        return {"house-yard-wide", "swamp-village-wide"}
 
 
 def clean_shots() -> set[str]:
@@ -423,7 +436,15 @@ def verdict(base: list[dict], cand: list[dict]) -> dict:
     same_sign = ratios and (all(r > 1 for r in ratios) or all(r < 1 for r in ratios))
     delta = mc - mb
     real = abs(delta) > floor and (len(bf) + len(cf) >= 3) and (same_sign or abs(delta) > 2 * floor)
-    return {"verdict": "ecart reel" if real else "bruit", "delta_fps": round(delta, 2), "delta_pct": round(100 * delta / mb, 2),
+    sb = [p["fps_static_shots"] for p in base if p.get("valid") and p.get("fps_static_shots")]
+    sc = [p["fps_static_shots"] for p in cand if p.get("valid") and p.get("fps_static_shots")]
+    static = None
+    if sb and sc:
+        d2 = statistics.mean(sc) - statistics.mean(sb)
+        f2 = max((max(sb) - min(sb)) if len(sb) > 1 else 0, (max(sc) - min(sc)) if len(sc) > 1 else 0, 0.01 * statistics.mean(sb))
+        static = {"verdict": "ecart reel" if abs(d2) > f2 and len(sb) + len(sc) >= 3 else "bruit", "delta_fps": round(d2, 2),
+                  "delta_pct": round(100 * d2 / statistics.mean(sb), 2), "noise_floor_fps": round(f2, 2), "base": sb, "fps": sc}
+    return {"verdict": "ecart reel" if real else "bruit", "static_shots": static, "delta_fps": round(delta, 2), "delta_pct": round(100 * delta / mb, 2),
             "base_fps": [round(x, 2) for x in bf], "fps": [round(x, 2) for x in cf], "noise_floor_fps": round(floor, 2),
             "per_shot_ratio": [round(r, 3) for r in ratios], "all_shots_same_direction": bool(same_sign),
             "rule": "reel si |ecart| > plancher de bruit (le plus grand ecart entre passages identiques, au moins 1 %), avec au moins 3 passages, et tous les plans dans le meme sens (ou |ecart| > 2 x plancher)"}
@@ -436,7 +457,9 @@ def summarize_config(name: str, passes: list[dict], base: list[dict], is_base: b
         return round(statistics.mean(v), 2) if v else None
     q = [p["quality"]["ssim_mean"] for p in ok if (p.get("quality") or {}).get("ssim_mean") is not None]
     qm = [p["quality"]["mad_mean"] for p in ok if (p.get("quality") or {}).get("mad_mean") is not None]
+    st = [p["fps_static_shots"] for p in ok if p.get("fps_static_shots")]
     out = {"config": name, "passes": len(passes), "valid_passes": len(ok),
+           "fps_static_shots": round(statistics.mean(st), 2) if st else None,
            "fps_mean": m("fps_mean"), "fps_median": m("fps_median"), "low_1pct_fps": m("low_1pct_fps"), "ms_p99": m("ms_p99"),
            "stutters_over_2x_median": m("stutters_over_2x_median"), "hitches_over_100ms": m("hitches_over_100ms"),
            "quality_ssim": round(statistics.mean(q), 4) if q else None, "quality_mad": round(statistics.mean(qm), 2) if qm else None,
