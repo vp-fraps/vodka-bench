@@ -3,8 +3,9 @@
 Catalogue pour les séries de `tools/vodka_series.py`. Chaque réglage se passe dans une configuration
 comme variable `LARP_*` (`"env": {"LARP_X": "valeur"}`), par-dessus la base (les réglages du lanceur
 du joueur, `Run-Pascal.cmd`). Lu dans le code du fork (`larp-game/src/settings.rs` : page F10 ; et
-les variables lues par `larp-gpu` / `larp-hle`). Rien n'a encore été mesuré avec vodka-bench :
-« effet attendu » est ce que dit le code ou ses notes, à vérifier.
+les variables lues par `larp-gpu` / `larp-hle`). « Effet attendu » est ce que dit le code ou ses
+notes ; la colonne « Ce qu'il fait » du rapport de série (`--rapport`) reprend la première phrase.
+Première série mesurée le 14/12/2026 (`essais-1412`, résumé plus bas).
 
 Colonne « quand » : **Now** = pris en compte en jeu ; **Start** = lu au démarrage (shaders traduits
 avec : le premier passage après un changement refait des pipelines, d'où le préchauffage de chaque
@@ -49,6 +50,21 @@ de performances (il serait sur les captures), `LARP_HITCH_MS` (mis à 1 par vodk
 | `LARP_BARRIER_MERGE` | (on), 0 | Fusion des barrières ; 0 = seulement doublons exacts (prévu pour les A/B). |
 | `LARP_REFLEX` | boost (base), on, off | Boost tient la carte à sa fréquence maximale : plus chaud. À comparer à température égale (alterner A/B). |
 | `LARP_FRAME_RATE` | 60 (base) | Plafond ; sans effet tant qu'on est sous 60 images/s. |
+| `LARP_ONE_QUEUE` | (off), 1 | Tout le travail passe par une seule file vers la carte : les envois de calcul du jeu vont sur la file graphique, dans leur ordre. |
+| `LARP_CORES` | fast (défaut), title, free | Placement des fils : fast lie les fils du jeu aux meilleurs cœurs ; free laisse Windows les placer sur tous les cœurs. |
+| `LARP_DEFER_LISTS` | (défaut du fork), 0, auto | Traduction des listes de commandes du jeu par des fils de l'émulateur ; 0 la laisse aux fils du jeu. |
+| `LARP_SEND_AS_PREPARED` | (on), 0 | Coupe un gros envoi en groupes pour que la carte travaille pendant que le processeur prépare la suite ; 0 envoie d'un bloc. |
+| `LARP_TITLE_DENOISERS` | (gardés), 0, reflections | Coupe les filtres de débruitage du jeu (reflets et éclairage global) ; risque de reflets faux. |
+| `LARP_ASYNC_MESH` | (off), 1 | Fabrique les pipelines de maillage en arrière-plan ; leurs dessins manquent jusqu'à ce qu'elles soient prêtes. |
+
+## Mesuré le 14/12/2026 (série essais-1412, 4 plans, 2 passages chacun)
+
+FSR 0.8 (`LARP_UPSCALER_SCALE=0.8`) : +10,7 %, sur les 4 plans. `LARP_ASYNC_COMPUTE=0` et
+`LARP_ONE_QUEUE=1` : environ +2 % sur les vues fixes, à confirmer. `LARP_DEFER_LISTS=0` : −9 %.
+Ombres lointaines 1 sur 3 : même vitesse, des ombres en plus (le SSIM bas venait de là). Dans le
+bruit : `CORES=free`, `SUBMIT_AHEAD=1`, `SEND_AS_PREPARED=0`, `TITLE_DENOISERS=0`, `ASYNC_MESH=1`,
+`TEXTURE_DETAIL=1`. `LARP_DRAW_SCALE=80%` n'a pas été mesuré (valeur refusée par le banc, corrigé
+depuis). Réglages du jeu : ceux du banc, pas ceux du joueur (`"settings_from"` depuis).
 
 ## Ce qui ne s'essaie pas avec cette série
 

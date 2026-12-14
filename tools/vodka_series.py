@@ -1,7 +1,15 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""vodka-bench: a series of benchmark passes over several configurations, with nobody at the PC.
+r"""vodka-bench: a series of benchmark passes over several configurations, with nobody at the PC.
 
     python tools/vodka_series.py <series.json> [--dry-run] [--resume-paused] [--fresh]
+    python tools/vodka_series.py <series.json> --recalcul    # picture gaps and summary again, no game
+    python tools/vodka_series.py <series.json> --rapport     # <series folder>/rapport.html, no game
+    python tools/vodka_series.py --dossier-donnees D:\vodka-bench   # the data folder, set once
+
+The data folder (results with the shader cache, series) is set once, for the series and the bench
+alike: VODKA_BENCH_DATA, else %LOCALAPPDATA%\vodka-bench\donnees.json ({"dossier": "D:\\vodka-bench"}).
+Without it, the series asks for it (at a console) or stops with a message; never a synced folder
+(Documents, OneDrive, Synology, Drive). "output" and "bench_output" in the series file still win.
 
 Run again after a crash: passes already finished (passes-json/<n>-<config>.json) are reused, the
 series goes on from the first missing one (--fresh runs them all again).
@@ -82,6 +90,133 @@ def read_run_pascal(path: Path) -> dict[str, str]:
         elif "%" in v:
             continue
         out[m.group(1).upper()] = v
+    return out
+
+
+# ------------------------------------------------------------------ the data folder
+
+DATA_ENV = "VODKA_BENCH_DATA"
+CACHE_BYTES = 3 * 1024 ** 3        # the port's shader cache: 2 to 3 GB, about 100,000 files
+PASS_BYTES = 25 * 1024 ** 2        # a pass: 15 to 25 MB (full-size stills included)
+SPACE_NOTE = ("environ 3 Go pour le cache de shaders (quelque 100 000 fichiers) et 15 a 25 Mo par passage "
+              "(une serie de 30 passages : environ 4 Go en tout)")
+
+
+def data_setting_file() -> Path:
+    return Path(os.environ.get("LOCALAPPDATA") or os.environ.get("TEMP") or ".") / "vodka-bench" / "donnees.json"
+
+
+def synced_folder(p: Path | str) -> str | None:
+    """Why `p` is refused (a synced folder: 100,000 cache files over the network), or None."""
+    s = str(p).replace("/", "\\").lower()
+    if any(c in ("documents", "mes documents") for c in s.split("\\")):
+        return "Documents"
+    for word, name in (("onedrive", "OneDrive"), ("synology", "Synology"), ("drive", "Drive")):
+        if word in s:
+            return name
+    return None
+
+
+def data_folder() -> tuple[Path | None, str]:
+    """(the data folder, "") or (None, why there is none)."""
+    v = os.environ.get(DATA_ENV, "").strip()
+    src = DATA_ENV
+    if not v:
+        f = data_setting_file()
+        src = str(f)
+        if not f.is_file():
+            return None, f"le dossier des donnees n'est pas regle ({f} absent, {DATA_ENV} vide)"
+        try:
+            v = (json.loads(f.read_text(encoding="utf-8-sig")).get("dossier") or "").strip()
+        except Exception as e:
+            return None, f"{f} illisible ({e})"
+        if not v:
+            return None, f"{f} : pas de \"dossier\""
+    why = synced_folder(v)
+    if why:
+        return None, f"{v} ({src}) est un dossier synchronise ({why}) : refuse"
+    return Path(v), ""
+
+
+def set_data_folder(p: Path) -> Path:
+    if not p.is_absolute():
+        raise ValueError(f"{p} : donner un chemin complet, comme D:\\vodka-bench")
+    why = synced_folder(p)
+    if why:
+        raise ValueError(f"{p} est un dossier synchronise ({why}) : choisir un dossier d'un disque local non synchronise")
+    p.mkdir(parents=True, exist_ok=True)
+    f = data_setting_file()
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps({"dossier": str(p)}, indent=1), encoding="utf-8")
+    return f
+
+
+def free_bytes(p: Path) -> int | None:
+    import shutil
+    for q in [p, *p.parents]:
+        if q.exists():
+            try:
+                return shutil.disk_usage(q).free
+            except OSError:
+                return None
+    return None
+
+
+def ask_data_folder() -> Path | None:
+    """At a console: asks the data folder once, shows the free space, writes the setting."""
+    if not sys.stdin or not sys.stdin.isatty():
+        return None
+    print(f"Dossier des donnees de vodka-bench (resultats, cache de shaders, series) : il faut {SPACE_NOTE}.")
+    print("Jamais un dossier synchronise (Documents, OneDrive, Synology, Drive). Exemple : D:\\vodka-bench")
+    while True:
+        try:
+            a = input("Dossier (vide : abandon) : ").strip().strip('"')
+        except (EOFError, KeyboardInterrupt):   # no one at the console (NUL is a "console" for isatty)
+            print()
+            return None
+        if not a:
+            return None
+        p = Path(a)
+        try:
+            f = set_data_folder(p)
+        except (ValueError, OSError) as e:
+            print(f"  refuse : {e}")
+            continue
+        fb = free_bytes(p)
+        print(f"  regle dans {f}" + (f" ; place libre : {fb / 1024 ** 3:.1f} Go" if fb is not None else ""))
+        return p
+
+
+def resolve_folders(S: dict, interactive: bool) -> tuple[Path | None, Path | None, str]:
+    """(series root, bench results folder, why not) from the spec, else the data folder."""
+    out, bench = S.get("output"), S.get("bench_output")
+    if not (out and bench):
+        d, why = data_folder()
+        if d is None and interactive:
+            d = ask_data_folder()
+        if d is None:
+            return None, None, (f"{why}. Le regler une fois : python tools\\vodka_series.py --dossier-donnees D:\\vodka-bench "
+                                f"(ou {DATA_ENV}, ou \"output\" et \"bench_output\" dans la serie). Il faut {SPACE_NOTE}.")
+        out = out or str(d / "series")
+        bench = bench or str(d / "resultats")
+    for p in (out, bench):
+        why = synced_folder(p)
+        if why:
+            return None, None, f"{p} : dossier synchronise ({why}), refuse"
+    return Path(out), Path(bench), ""
+
+
+def read_settings_ini(path: Path) -> dict[str, str]:
+    """The lines of a port settings.ini that set something (key = value, not default), by section."""
+    out, section = {}, ""
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = line.strip()
+        if line.startswith("[") and line.endswith("]"):
+            section = line[1:-1]
+        elif "=" in line and not line.startswith((";", "#")):
+            k, v = (x.strip() for x in line.split("=", 1))
+            if k and v.lower() != "default":
+                out[f"{section}.{k}" if section else k] = v
     return out
 
 
@@ -251,7 +386,7 @@ def wait_for_free_pc(max_wait_s: float) -> bool:
 def run_pass(S: dict, cfg: dict, env: dict[str, str], out_root: Path, label: str) -> dict:
     exe = Path(S.get("exe") or DEFAULT_EXE)
     # one results folder for every series: the port's shader cache lives in its cache\ and stays warm
-    passes = Path(S.get("bench_output", r"C:\PascalVodka\bancs\vodka-bench\resultats"))
+    passes = Path(S["bench_output"])
     passes.mkdir(parents=True, exist_ok=True)
     argv = [str(exe), "launch", "--layer", S["layer"], "--game", S["game"], "--preset", S["preset"], "--output", str(passes),
             "--keep-raw", "--no-overlay", "--run"]
@@ -262,6 +397,9 @@ def run_pass(S: dict, cfg: dict, env: dict[str, str], out_root: Path, label: str
     # 1 MB each): the picture comparison sees an upscaler's blur ("full_stills": false: off)
     if S.get("full_stills", True):
         argv.append("--full-stills")
+    # the player's own game settings (F10, settings.ini), copied into the run's data folder
+    if S.get("settings_from"):
+        argv += ["--settings-from", str(S["settings_from"])]
     for k, v in env.items():
         argv += ["--port-env", f"{k}={v}"]
     before = {p.name for p in passes.iterdir() if p.is_dir()}
@@ -317,6 +455,73 @@ def hitch_frames(stdout: Path) -> list[tuple[float, float]]:
     return out
 
 
+# the port's 5 s line: "<t>Z INFO larp_gpu::host: 18.4 fps, 54.3 ms/frame (...), 5321 draws/frame; ..."
+HOST_LINE = re.compile(r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?)Z.*?larp_gpu::host: [\d.]+ fps, .*?\b(\d+) draws/frame")
+# scene footprint (as PascalVodka 0.8.2's scripts/bench.ps1): a shot whose draws differ from the
+# base's by more than this does not draw the same scene (a setting that culls, streaming not done)
+DRAWS_ALERT_PCT = 10.0
+
+
+def host_draws(stdout: Path) -> list[tuple[float, int]]:
+    """(time, draws a frame) of each 5 s line of the port's log."""
+    out = []
+    with open(stdout, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            if "draws/frame" not in line:
+                continue
+            m = HOST_LINE.search(line)
+            if m:
+                out.append((dt.datetime.fromisoformat(m.group(1)).replace(tzinfo=dt.timezone.utc).timestamp(), int(m.group(2))))
+    return out
+
+
+def add_draws(rec: dict) -> bool:
+    """Each measured shot's draws a frame (mean of the 5 s lines in its window), read from the run
+    folder; for pass files written before the scene footprint. True when something was added."""
+    run = Path(rec.get("run_folder") or "")
+    rp, rj, so = find(run, "report.json"), find(run, "run.json"), find(run, "stdout.txt")
+    if not (rp and rj and so):
+        return False
+    t0 = (json.loads(rj.read_text(encoding="utf-8")).get("clock") or {}).get("t0_s")
+    if t0 is None:
+        return False
+    win = {seg.get("shot"): (t0 + seg["start_s"], t0 + seg["end_s"]) for seg in json.loads(rp.read_text(encoding="utf-8")).get("segments", [])
+           if seg.get("measured") and seg.get("role") == "measure" and seg.get("start_s") is not None and seg.get("end_s") is not None}
+    lines = host_draws(so)
+    done = False
+    for sh in rec.get("shots", []):
+        w = win.get(sh.get("shot"))
+        d = [n for t, n in lines if w and w[0] <= t < w[1]]
+        if d:
+            sh["draws_per_frame"] = round(statistics.mean(d))
+            done = True
+    return done
+
+
+def scene_footprint(base: list[dict], cand: list[dict]) -> dict:
+    """Per shot, the draws a frame of `cand` against the base's; an alert beyond DRAWS_ALERT_PCT."""
+    def per_shot(ps):
+        out: dict[str, list[int]] = {}
+        for p in ps:
+            if p.get("valid"):
+                for sh in p.get("shots", []):
+                    if sh.get("draws_per_frame"):
+                        out.setdefault(sh["shot"], []).append(sh["draws_per_frame"])
+        return out
+    b, c = per_shot(base), per_shot(cand)
+    shots, alerts = {}, []
+    for k in b:
+        if k in c:
+            mb, mc = statistics.mean(b[k]), statistics.mean(c[k])
+            d = round(100 * (mc - mb) / mb, 1)
+            shots[k] = {"base": round(mb), "config": round(mc), "ecart_pct": d}
+            if abs(d) > DRAWS_ALERT_PCT:
+                alerts.append(f"{k} : {d:+.1f} % d'objets dessines ({round(mc)} contre {round(mb)} par image)")
+    return {"per_shot": shots, "alertes": alerts,
+            "regle": f"objets dessines par image (lignes de 5 s du port), plan par plan ; alerte au-dela de {DRAWS_ALERT_PCT:.0f} % "
+                     "d'ecart : la scene dessinee n'est pas la meme (reglage qui elimine des objets, chargement du decor pas fini)"} if shots else {}
+
+
 def frame_stats(ms: list[float]) -> dict:
     if not ms:
         return {"frames": 0}
@@ -355,6 +560,7 @@ def read_run(run: Path, sampler: GpuSampler) -> dict:
         t0 = (meta.get("clock") or {}).get("t0_s")
     so = find(run, "stdout.txt")
     frames = hitch_frames(so) if so else []
+    draws = host_draws(so) if so else []
     out["hitch_lines"] = len(frames)
     shots, pooled = [], []
     for seg in rep.get("segments", []):
@@ -370,6 +576,9 @@ def read_run(run: Path, sampler: GpuSampler) -> dict:
             if not ms and rec["bench"].get("mean_fps"):   # no per-frame lines (LARP_HITCH_MS=0): Bench's 5 s averages
                 rec["frames"] = {"fps_mean": rec["bench"]["mean_fps"], "source": "bench (5 s averages)"}
             rec["gpu_sampled"] = sampler.summary(a, b)
+            dr = [n for t, n in draws if a <= t < b]
+            if dr:
+                rec["draws_per_frame"] = round(statistics.mean(dr))
             pooled += ms
         shots.append(rec)
     out["shots"] = shots
@@ -386,24 +595,73 @@ def read_run(run: Path, sampler: GpuSampler) -> dict:
     return out
 
 
-# ------------------------------------------------------------------ quality
+# ------------------------------------------------------------------ picture gap to the base
 
-def quality(S: dict, run: str, ref: str, out_file: Path) -> dict | None:
+# The SSIM of a pass against the reference pass of the base is a distance, not a quality: a better
+# picture is far from the base too (14/12/2026: far shadows every 3rd frame gave SSIM 0.65 on the
+# house yard, with shadows the base lacked). Hence "ecart d'image a la base" (key ECART), and a
+# side-by-side sheet per configuration to judge by eye.
+ECART = "ecart_image_base"
+ECART_NOTE = ("ecart d'image a la base = 1 - SSIM contre le premier passage compte de la base (0 = meme image). "
+              "Ce n'est pas une perte de qualite : une image meilleure (des ombres que la base n'a pas) s'ecarte autant "
+              "qu'une moins bonne. Le plancher est l'ecart entre deux passages de la base (memes reglages : personnage, "
+              "invites du jeu, meteo). Juger a l'oeil sur la planche (base a gauche, configuration a droite).")
+
+
+def ecart_image(S: dict, run: str, ref: str, out_file: Path, sheet: Path | None = None, label: str = "") -> dict:
+    """The picture gap of `run` to the reference pass `ref` (vodka-bench quality), on the static
+    shots without traffic; with `sheet`, also the side-by-side sheet of the static shots."""
     exe = Path(S.get("exe") or DEFAULT_EXE)
     out_file.parent.mkdir(parents=True, exist_ok=True)
-    r = subprocess.run([str(exe), "quality", run, "--reference", ref, "--output", str(out_file)], capture_output=True, text=True,
-                       creationflags=NO_WINDOW, errors="replace")
+    argv = [str(exe), "quality", run, "--reference", ref, "--output", str(out_file)]
+    if sheet:
+        sheet.parent.mkdir(parents=True, exist_ok=True)
+        argv += ["--sheet", str(sheet), "--sheet-shots", ",".join(sorted(static_shots())),
+                 "--reference-label", "base (reference)", "--label", label or "configuration"]
+    r = subprocess.run(argv, capture_output=True, text=True, creationflags=NO_WINDOW, errors="replace")
     if r.returncode or not out_file.is_file():
         return {"error": (r.stderr or r.stdout).strip()[-300:]}
     q = json.loads(out_file.read_text(encoding="utf-8"))
+    return summarize_ecart(q, out_file)
+
+
+def summarize_ecart(q: dict, out_file: Path | None = None) -> dict:
     clean = clean_shots()
     cs = [x for x in q.get("shots", []) if x["shot"] in clean and x.get("ssim") is not None]
     cm = [x for x in q.get("shots", []) if x["shot"] in clean and x.get("mad") is not None]
-    return {"ssim_mean": round(statistics.mean(x["ssim"] for x in cs), 4) if cs else None,
-            "mad_mean": round(statistics.mean(x["mad"] for x in cm), 2) if cm else None,
-            "clean_shots": sorted(x["shot"] for x in cs),
-            "ssim_all_shots": q.get("ssim_mean"), "mad_all_shots": q.get("mad_mean"), "stills": q.get("stills_compared"),
-            "per_shot": {x["shot"]: x.get("ssim") for x in q.get("shots", [])}, "file": str(out_file)}
+    ssim = round(statistics.mean(x["ssim"] for x in cs), 4) if cs else None
+    out = {"ecart": round(1 - ssim, 4) if ssim is not None else None, "ssim": ssim,
+           "mad": round(statistics.mean(x["mad"] for x in cm), 2) if cm else None,
+           "clean_shots": sorted(x["shot"] for x in cs),
+           "ssim_all_shots": q.get("ssim_mean"), "mad_all_shots": q.get("mad_mean"), "stills": q.get("stills_compared"),
+           "full_size_stills": q.get("full_size_stills_compared", 0),
+           "per_shot_ssim": {x["shot"]: x.get("ssim") for x in q.get("shots", [])}, "file": str(out_file) if out_file else None}
+    sh = q.get("sheet") or {}
+    if sh.get("file"):
+        out["sheet"] = sh["file"]
+    elif sh.get("error"):
+        out["sheet_error"] = sh["error"]
+    return out
+
+
+def pass_ecart(p: dict) -> dict:
+    """A pass's picture gap record, also from a pass file written before the rename ("quality")."""
+    e = p.get(ECART)
+    if e is not None:
+        return e
+    old = p.get("quality") or {}
+    if old.get("reference"):
+        return {"reference": True}
+    if old.get("ssim_mean") is not None:
+        return {"ecart": round(1 - old["ssim_mean"], 4), "ssim": old["ssim_mean"], "mad": old.get("mad_mean"), "old_format": True}
+    return {}
+
+
+def sheet_for(out_root: Path, config: str, results: dict) -> tuple[Path | None, str]:
+    """The side-by-side sheet of a configuration: made from its first pass with a picture gap."""
+    if any(pass_ecart(p).get("sheet") for p in results.get(config, [])):
+        return None, config
+    return out_root / "planches" / f"{config}.jpg", config
 
 
 def static_shots() -> set[str]:
@@ -467,58 +725,49 @@ def summarize_config(name: str, passes: list[dict], base: list[dict], is_base: b
     def m(k):
         v = [p["frames"][k] for p in ok if (p.get("frames") or {}).get(k) is not None]
         return round(statistics.mean(v), 2) if v else None
-    q = [p["quality"]["ssim_mean"] for p in ok if (p.get("quality") or {}).get("ssim_mean") is not None]
-    qm = [p["quality"]["mad_mean"] for p in ok if (p.get("quality") or {}).get("mad_mean") is not None]
+    q = [pass_ecart(p)["ssim"] for p in ok if pass_ecart(p).get("ssim") is not None]
+    qm = [pass_ecart(p)["mad"] for p in ok if pass_ecart(p).get("mad") is not None]
     st = [p["fps_static_shots"] for p in ok if p.get("fps_static_shots")]
     out = {"config": name, "passes": len(passes), "valid_passes": len(ok),
            "fps_static_shots": round(statistics.mean(st), 2) if st else None,
            "fps_mean": m("fps_mean"), "fps_median": m("fps_median"), "low_1pct_fps": m("low_1pct_fps"), "ms_p99": m("ms_p99"),
            "stutters_over_2x_median": m("stutters_over_2x_median"), "hitches_over_100ms": m("hitches_over_100ms"),
-           "quality_ssim": round(statistics.mean(q), 4) if q else None, "quality_mad": round(statistics.mean(qm), 2) if qm else None,
+           ECART: round(1 - statistics.mean(q), 4) if q else None,
+           "ecart_image_ssim": round(statistics.mean(q), 4) if q else None, "ecart_image_mad": round(statistics.mean(qm), 2) if qm else None,
+           "planche": next((pass_ecart(p).get("sheet") for p in passes if pass_ecart(p).get("sheet")), None),
            "gpu_temp_c": [p.get("gpu_whole_pass", {}).get("temp_c_max") for p in passes],
            "gpu_clock_mhz": [p.get("gpu_whole_pass", {}).get("clock_mhz_mean") for p in passes],
            "pass_files": [p.get("file") for p in passes]}
     out["vs_base"] = {"verdict": "reference"} if is_base else verdict(base, passes)
+    if not is_base:
+        sc = scene_footprint(base, passes)
+        if sc:
+            out["vs_base"]["empreinte_scene"] = sc
     # the picture: the base's own passes against the reference give the floor (same settings)
-    bq = [p["quality"]["ssim_mean"] for p in base if p.get("valid") and (p.get("quality") or {}).get("ssim_mean") is not None]
+    bq = [pass_ecart(p)["ssim"] for p in base if p.get("valid") and pass_ecart(p).get("ssim") is not None]
+    if bq:
+        out["ecart_image_plancher"] = round(1 - statistics.mean(bq), 4)
     if not is_base and q:
-        floor = statistics.mean(bq) if bq else None
-        out["vs_base"]["quality_ssim"] = out["quality_ssim"]
-        out["vs_base"]["quality_ssim_floor_same_settings"] = round(floor, 4) if floor else None
-        out["vs_base"]["quality_loss"] = round(floor - out["quality_ssim"], 4) if floor else None
-        out["vs_base"]["quality_note"] = ("perte de qualite = plancher (base contre base) - SSIM de la configuration ; "
-                                          "au-dessous de 0,005 : invisible en pratique (a confirmer a l'oeil sur les mosaiques)")
+        floor = 1 - statistics.mean(bq) if bq else None
+        v = out["vs_base"]
+        v[ECART] = out[ECART]
+        v["ecart_image_plancher"] = round(floor, 4) if floor is not None else None
+        v["ecart_image_au_dela_du_plancher"] = round(out[ECART] - floor, 4) if floor is not None else None
+        v["ecart_image_planche"] = out["planche"]
+        v["ecart_image_note"] = ECART_NOTE
     return out
 
 
 # ------------------------------------------------------------------ the series
 
-def main(argv: list[str]) -> int:
-    global LOG_FILE
-    if not argv or argv[0] in ("-h", "--help"):
-        print(__doc__)
-        return 0
-    spec_path = Path(argv[0])
-    S = json.loads(spec_path.read_text(encoding="utf-8"))
-    out_root = Path(S.get("output", r"C:\PascalVodka\bancs\vodka-bench\series")) / (S.get("name") or spec_path.stem)
-    out_root.mkdir(parents=True, exist_ok=True)
-    LOG_FILE = out_root / "series-log.txt"
-    if "--resume-paused" in argv:
-        resume_from(out_root / "paused.json")
-        return 0
-    # results never go into a synced folder: Documents, OneDrive, and the spec's "forbidden_output" list
-    up = str(out_root).replace("/", "\\").upper()
-    for bad in ["\\DOCUMENTS", "ONEDRIVE"] + [b.upper() for b in S.get("forbidden_output", [])]:
-        if bad.replace("/", "\\") in up:
-            log(f"refused: results never go into a synced folder ({bad})")
-            return 2
+def series_plan(S: dict, spec_path: Path):
     base_env = dict(S.get("base_env") or {})
     if S.get("base_from"):
         base_env = {**read_run_pascal(Path(S["base_from"])), **base_env}
     configs = S["configs"]
-    if not any(c["name"] == S.get("base", "base") for c in configs):
-        configs = [{"name": S.get("base", "base"), "env": {}}] + configs
     base_name_ = S.get("base", "base")
+    if not any(c["name"] == base_name_ for c in configs):
+        configs = [{"name": base_name_, "env": {}}] + configs
     cands = [c for c in configs if c["name"] != base_name_]
     base_cfg = next(c for c in configs if c["name"] == base_name_)
     order: list[dict] = []
@@ -527,21 +776,96 @@ def main(argv: list[str]) -> int:
         order += rnd if rep % 2 == 0 else rnd[::-1]
     if S.get("warmup_pass", True):
         order = [{**base_cfg, "name": base_name_, "_warmup": True}] + order
+    return base_env, configs, base_name_, order
+
+
+def main(argv: list[str]) -> int:
+    global LOG_FILE
+    if not argv or argv[0] in ("-h", "--help"):
+        print(__doc__)
+        return 0
+    if argv[0] == "--dossier-donnees":
+        if len(argv) < 2:
+            d, why = data_folder()
+            print(f"dossier des donnees : {d}" if d else why)
+            return 0 if d else 1
+        try:
+            f = set_data_folder(Path(argv[1]))
+        except (ValueError, OSError) as e:
+            print(f"refuse : {e}")
+            return 2
+        fb = free_bytes(Path(argv[1]))
+        print(f"dossier des donnees : {argv[1]} (ecrit dans {f}) ; il faut {SPACE_NOTE}"
+              + (f" ; place libre : {fb / 1024 ** 3:.1f} Go" if fb is not None else ""))
+        return 0
+    spec_path = Path(argv[0])
+    S = json.loads(spec_path.read_text(encoding="utf-8"))
+    dry = "--dry-run" in argv
+    offline = dry or "--recalcul" in argv or "--rapport" in argv or "--resume-paused" in argv
+    series_root, bench_out, why = resolve_folders(S, interactive=not offline)
+    if series_root is None:
+        print(f"pas de passage : {why}")
+        if not dry:
+            return 2
+        series_root = bench_out = None
+    name = S.get("name") or spec_path.stem
+    out_root = series_root / name if series_root else None
+    if bench_out:
+        S["bench_output"] = str(bench_out)
+    if out_root:
+        # results never go into a synced folder: Documents, OneDrive, Synology, Drive, and the spec's "forbidden_output"
+        up = str(out_root).replace("/", "\\").upper()
+        for bad in [b.upper() for b in S.get("forbidden_output", [])]:
+            if bad.replace("/", "\\") in up:
+                print(f"refused: results never go into a synced folder ({bad})")
+                return 2
+        if not dry:
+            out_root.mkdir(parents=True, exist_ok=True)
+            LOG_FILE = out_root / "series-log.txt"
+    if "--resume-paused" in argv:
+        resume_from(out_root / "paused.json")
+        return 0
+    base_env, configs, base_name_, order = series_plan(S, spec_path)
     env_of = lambda c: {**base_env, **c.get("env", {})}
-    log(f"series {out_root.name}: {len(order)} passes: " + " ".join(("(chauffe)" if c.get("_warmup") else c["name"]) for c in order))
+    if "--recalcul" in argv:
+        recompute(S, out_root, base_name_)
+        if "--rapport" not in argv:
+            return 0
+    if "--rapport" in argv:
+        import vodka_rapport
+        log(f"rapport : {vodka_rapport.write_report(out_root, REPO)}")
+        return 0
+    log(f"series {name}: {len(order)} passes: " + " ".join(("(chauffe)" if c.get("_warmup") else c["name"]) for c in order))
     log(f"base switches: {base_env}")
-    if "--dry-run" in argv:
+    log(f"results: {out_root or '(dossier des donnees non regle)'} ; passes: {S.get('bench_output') or '(dossier des donnees non regle)'}")
+    settings = None
+    if S.get("settings_from"):
+        sf = Path(S["settings_from"])
+        if not sf.is_file():
+            print(f"pas de passage : \"settings_from\" {sf} introuvable")
+            return 2
+        settings = {"file": str(sf), "set": read_settings_ini(sf),
+                    "note": "copie dans le dossier de donnees de chaque passage avant le lancement (l'original n'est que lu) ; "
+                            "les variables (base, configuration, preréglage) passent avant lui"}
+        log(f"game settings from {sf}: {settings['set']}")
+    if dry:
         for c in order:
             print(c["name"], env_of(c))
         return 0
+    # the space it takes: the cache once, then each pass
+    need = len(order) * PASS_BYTES + (0 if (bench_out / "cache").is_dir() else CACHE_BYTES)
+    fb = free_bytes(bench_out)
+    if fb is not None and fb < need:
+        log(f"pas de passage : {fb / 1024 ** 3:.1f} Go libres sur {bench_out}, il en faut environ {need / 1024 ** 3:.1f} ({SPACE_NOTE})")
+        return 2
     quiet_rec = None
     q = None
     if S.get("quiet", True):
         qcfg = json.loads((Path(S["quiet_file"]) if S.get("quiet_file") else HERE / "calme.json").read_text(encoding="utf-8"))
         q = Quiet(qcfg, out_root / "paused.json")
     results: dict[str, list[dict]] = {c["name"]: [] for c in configs}
-    series = {"name": out_root.name, "started": dt.datetime.now().isoformat(timespec="seconds"), "spec": S, "base_env": base_env,
-              "order": [c["name"] + (" (chauffe)" if c.get("_warmup") else "") for c in order]}
+    series = {"name": name, "started": dt.datetime.now().isoformat(timespec="seconds"), "spec": S, "base_env": base_env,
+              "settings_from": settings, "order": [c["name"] + (" (chauffe)" if c.get("_warmup") else "") for c in order]}
     reference_run = S.get("reference_run")
     try:
         if not wait_for_free_pc(float(S.get("wait_for_game_s", 1800))):
@@ -563,10 +887,16 @@ def main(argv: list[str]) -> int:
                 old_rec = json.loads(done_file.read_text(encoding="utf-8"))
                 if old_rec.get("run_folder") and old_rec.get("exit_code") == 0:
                     log(f"pass {label}: already done ({old_rec['run_folder']}), reused")
-                    if (old_rec.get("quality") or {}).get("reference"):
+                    if pass_ecart(old_rec).get("reference"):
                         reference_run = old_rec["run_folder"]
-                    elif reference_run and not c.get("_warmup") and (not old_rec.get("quality") or "error" in old_rec["quality"] or "clean_shots" not in old_rec["quality"]):
-                        old_rec["quality"] = quality(S, old_rec["run_folder"], reference_run, out_root / "quality" / f"{label}.json")
+                        old_rec.pop("quality", None)
+                        old_rec[ECART] = {"reference": True}
+                        done_file.write_text(json.dumps(old_rec, indent=1), encoding="utf-8")
+                    elif reference_run and not c.get("_warmup") and (not old_rec.get(ECART) or "error" in old_rec[ECART]):
+                        # computed again (and in the new form, with its sheet, for a pass file older than the rename)
+                        old_rec.pop("quality", None)
+                        old_rec[ECART] = ecart_image(S, old_rec["run_folder"], reference_run, out_root / "quality" / f"{label}.json",
+                                                     *sheet_for(out_root, c["name"], results))
                         done_file.write_text(json.dumps(old_rec, indent=1), encoding="utf-8")
                     if not c.get("_warmup"):
                         results[c["name"]].append(old_rec)
@@ -584,9 +914,10 @@ def main(argv: list[str]) -> int:
             if rec.get("run_folder") and not c.get("_warmup") and rec.get("valid") is not False:
                 if reference_run is None and c["name"] == base_name_:
                     reference_run = rec["run_folder"]
-                    rec["quality"] = {"reference": True}
+                    rec[ECART] = {"reference": True}
                 elif reference_run:
-                    rec["quality"] = quality(S, rec["run_folder"], reference_run, out_root / "quality" / f"{label}.json")
+                    rec[ECART] = ecart_image(S, rec["run_folder"], reference_run, out_root / "quality" / f"{label}.json",
+                                             *sheet_for(out_root, c["name"], results))
             (out_root / "passes-json").mkdir(exist_ok=True)
             pf = out_root / "passes-json" / f"{label}.json"
             rec["file"] = str(pf)
@@ -602,7 +933,48 @@ def main(argv: list[str]) -> int:
         series["finished"] = dt.datetime.now().isoformat(timespec="seconds")
         write_summary(out_root, series, results, base_name_, quiet_rec, reference_run)
     log(f"done: {out_root / 'series.json'}")
+    try:
+        import vodka_rapport
+        log(f"rapport : {vodka_rapport.write_report(out_root, REPO)}")
+    except Exception as e:  # the report never fails the series
+        log(f"rapport non ecrit : {e!r}")
     return 0
+
+
+def recompute(S: dict, out_root: Path, base_name_: str) -> None:
+    """--recalcul: every pass's picture gap to the reference again (new form, sheets) and the
+    summary, from the pass files; no game, nothing paused."""
+    files = sorted((out_root / "passes-json").glob("*.json"))
+    recs = [json.loads(f.read_text(encoding="utf-8")) for f in files]
+    ref = S.get("reference_run") or next((r["run_folder"] for r in recs if pass_ecart(r).get("reference")), None)
+    if ref is None:
+        ref = next((r["run_folder"] for r in recs if r.get("config") == base_name_ and not r.get("warmup") and r.get("run_folder")
+                    and r.get("valid") is not False), None)
+    old = {}
+    if (out_root / "series.json").is_file():
+        old = json.loads((out_root / "series.json").read_text(encoding="utf-8"))
+    results: dict[str, list[dict]] = {}
+    for f, r in zip(files, recs):
+        if r.get("warmup"):
+            continue
+        name = r.get("config") or f.stem.split("-", 1)[-1]
+        results.setdefault(name, [])
+        if r.get("run_folder") and not any(sh.get("draws_per_frame") for sh in r.get("shots", [])):
+            add_draws(r)
+        if r.get("run_folder") == ref:
+            r.pop("quality", None)
+            r[ECART] = {"reference": True}
+        elif ref and r.get("run_folder") and r.get("valid") is not False:
+            r.pop("quality", None)
+            r[ECART] = ecart_image(S, r["run_folder"], ref, out_root / "quality" / f"{f.stem}.json", *sheet_for(out_root, name, results))
+            log(f"{f.stem}: ecart d'image a la base {r[ECART].get('ecart')} ({r[ECART].get('full_size_stills')} captures pleine taille)")
+        f.write_text(json.dumps(r, indent=1), encoding="utf-8")
+        results[name].append(r)
+    series = {k: v for k, v in old.items() if k not in ("configs", "reference_run", "quiet", "ecart_image_note")}
+    series.setdefault("name", out_root.name)
+    series["recomputed"] = dt.datetime.now().isoformat(timespec="seconds")
+    _write_summary(out_root, series, results, base_name_, old.get("quiet"), ref)
+    log(f"recalcul fait : {out_root / 'series.json'}")
 
 
 def write_summary(out_root: Path, series: dict, results: dict, base_name_: str, quiet_rec, reference_run):
@@ -620,7 +992,7 @@ def _write_summary(out_root: Path, series: dict, results: dict, base_name_: str,
         configs[name] = s
         (out_root / f"config-{name}.json").write_text(json.dumps(s, indent=1), encoding="utf-8")
     # base against itself: the floor of the picture measure (same settings, different passes)
-    series = {**series, "reference_run": reference_run, "quiet": quiet_rec, "configs": configs}
+    series = {**series, "reference_run": reference_run, "quiet": quiet_rec, "ecart_image_note": ECART_NOTE, "configs": configs}
     (out_root / "series.json").write_text(json.dumps(series, indent=1), encoding="utf-8")
 
 
