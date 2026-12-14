@@ -363,7 +363,7 @@ def gpu_now():
 
 # ------------------------------------------------------------------ one pass
 
-GAME_NAMES = {"vodka.exe", "larp.exe", "game_scarlett_master.exe"}
+GAME_NAMES = {"vodka.exe", "vodka-relief.exe", "larp.exe", "game_scarlett_master.exe"}
 
 
 def game_running() -> list[str]:
