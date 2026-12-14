@@ -851,6 +851,70 @@ exe_strings_required = ["LARP_INPUT_SCRIPT", "LARP_HITCH_MS"]
 "LARP_SKIP_SHADOW_MESH" = 2
 [variant.launch.env]
 "{P}_HITCH_MS" = "1"            # one line per present at or above 1 ms: every frame (read after the run as the per-frame log)
+[[variant.launch.write_file]]   # vodka-bench: A every 5 s from 10 s to 300 s, then never: the stock script pressed A until 4 h, during the measured shots too (a game menu opened by a press showed in the stills). A warm cache reaches the world in 66-202 s (14/12/2026); a cold one may need the stock larp profile first
+path = "{run}/input-script.txt"
+text = """
+# written by vodka-bench: pad A on slot 0 until the title is passed, nothing after 300 s
+10s press A
+15s press A
+20s press A
+25s press A
+30s press A
+35s press A
+40s press A
+45s press A
+50s press A
+55s press A
+60s press A
+65s press A
+70s press A
+75s press A
+80s press A
+85s press A
+90s press A
+95s press A
+100s press A
+105s press A
+110s press A
+115s press A
+120s press A
+125s press A
+130s press A
+135s press A
+140s press A
+145s press A
+150s press A
+155s press A
+160s press A
+165s press A
+170s press A
+175s press A
+180s press A
+185s press A
+190s press A
+195s press A
+200s press A
+205s press A
+210s press A
+215s press A
+220s press A
+225s press A
+230s press A
+235s press A
+240s press A
+245s press A
+250s press A
+255s press A
+260s press A
+265s press A
+270s press A
+275s press A
+280s press A
+285s press A
+290s press A
+295s press A
+300s press A
+"""
 [variant.frame_log]
 kind = "larp-hitch"
 file = "stdout.txt"

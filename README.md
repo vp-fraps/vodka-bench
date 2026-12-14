@@ -51,8 +51,18 @@ qualité contre la référence (SSIM, écart moyen), température et fréquence 
 validité, et `vs_base.verdict` : « ecart reel » ou « bruit » (règle écrite dans le fichier).
 
 La qualité : la référence est le premier passage compté de la base ; les autres passages de la base
-donnent le plancher de bruit de la mesure (même réglages). Les plans avec circulation
-(`dynamic_content: traffic` dans `paths/standard.json`) et la météo, non figée, ajoutent du bruit.
+donnent le plancher de bruit de la mesure (même réglages). Le chiffre retenu (`quality_ssim`) ne prend
+que les plans à caméra fixe et sans circulation (`paths/standard.json` : house-yard-wide, swamp-aerial,
+swamp-village-wide ; 2 plans et 4 captures en `--short`) : les plans en mouvement, de streaming ou
+avec circulation changent d'un passage à l'autre quels que soient les réglages (mesuré le 14/12 :
+SSIM 0,3 à 0,6 entre deux passages identiques sur ces plans-là, 0,87 à 0,95 sur les plans fixes).
+Le détail par plan reste dans `quality\`. La météo n'est pas figée : bruit possible aussi.
+
+Pression de touches : le profil `vodka` n'appuie sur A que de 10 s à 300 s après le lancement (le
+profil larp d'origine appuyait pendant 4 h, mesures comprises : un menu du jeu ouvert par un appui
+est apparu sur des captures). Avec un cache de shaders chaud, le monde est atteint en 66 à 202 s.
+Avec un cache froid, l'écran titre peut ne pas être passé à temps : faire un premier passage avec
+le lanceur GTAVI-Bench ou relancer.
 
 Catalogue des réglages : [docs/reglages-a-essayer.md](docs/reglages-a-essayer.md).
 

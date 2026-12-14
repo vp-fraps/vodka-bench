@@ -379,8 +379,24 @@ def quality(S: dict, run: str, ref: str, out_file: Path) -> dict | None:
     if r.returncode or not out_file.is_file():
         return {"error": (r.stderr or r.stdout).strip()[-300:]}
     q = json.loads(out_file.read_text(encoding="utf-8"))
-    return {"ssim_mean": q.get("ssim_mean"), "mad_mean": q.get("mad_mean"), "stills": q.get("stills_compared"),
-            "per_shot": {s["shot"]: s.get("ssim") for s in q.get("shots", [])}, "file": str(out_file)}
+    clean = clean_shots()
+    cs = [x for x in q.get("shots", []) if x["shot"] in clean and x.get("ssim") is not None]
+    cm = [x for x in q.get("shots", []) if x["shot"] in clean and x.get("mad") is not None]
+    return {"ssim_mean": round(statistics.mean(x["ssim"] for x in cs), 4) if cs else None,
+            "mad_mean": round(statistics.mean(x["mad"] for x in cm), 2) if cm else None,
+            "clean_shots": sorted(x["shot"] for x in cs),
+            "ssim_all_shots": q.get("ssim_mean"), "mad_all_shots": q.get("mad_mean"), "stills": q.get("stills_compared"),
+            "per_shot": {x["shot"]: x.get("ssim") for x in q.get("shots", [])}, "file": str(out_file)}
+
+
+def clean_shots() -> set[str]:
+    """Shots whose stills compare: a static camera and no traffic (paths/standard.json). The moving
+    and streaming shots, and those with traffic, change from pass to pass whatever the settings."""
+    try:
+        d = json.loads((REPO / "paths" / "standard.json").read_text(encoding="utf-8"))
+        return {x["id"] for x in d["shots"] if x.get("camera") == "static" and not x.get("dynamic_content")}
+    except Exception:
+        return {"house-yard-wide", "swamp-aerial", "swamp-village-wide"}
 
 
 # ------------------------------------------------------------------ verdict
@@ -514,7 +530,7 @@ def main(argv: list[str]) -> int:
                     log(f"pass {label}: already done ({old_rec['run_folder']}), reused")
                     if (old_rec.get("quality") or {}).get("reference"):
                         reference_run = old_rec["run_folder"]
-                    elif reference_run and not c.get("_warmup") and (not old_rec.get("quality") or "error" in old_rec["quality"]):
+                    elif reference_run and not c.get("_warmup") and (not old_rec.get("quality") or "error" in old_rec["quality"] or "clean_shots" not in old_rec["quality"]):
                         old_rec["quality"] = quality(S, old_rec["run_folder"], reference_run, out_root / "quality" / f"{label}.json")
                         done_file.write_text(json.dumps(old_rec, indent=1), encoding="utf-8")
                     if not c.get("_warmup"):
