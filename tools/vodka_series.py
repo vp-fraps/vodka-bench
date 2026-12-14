@@ -398,8 +398,10 @@ def run_pass(S: dict, cfg: dict, env: dict[str, str], out_root: Path, label: str
     if S.get("full_stills", True):
         argv.append("--full-stills")
     # the player's own game settings (F10, settings.ini), copied into the run's data folder
-    if S.get("settings_from"):
-        argv += ["--settings-from", str(S["settings_from"])]
+    # a configuration may bring its own settings file ("settings_from" in the configuration wins)
+    settings = cfg.get("settings_from") or S.get("settings_from")
+    if settings:
+        argv += ["--settings-from", str(settings)]
     for k, v in env.items():
         argv += ["--port-env", f"{k}={v}"]
     before = {p.name for p in passes.iterdir() if p.is_dir()}
