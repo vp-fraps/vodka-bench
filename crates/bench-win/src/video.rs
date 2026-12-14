@@ -1103,6 +1103,34 @@ pub(crate) fn wic() -> Result<IWICImagingFactory> {
 /// grey and striped, its fourth column cut off). 4 bpp input is packed to 24 bpp here, and a
 /// format the encoder will not take is an error, never a misread.
 pub(crate) fn write_jpeg(path: &Path, px: &[u8], w: u32, h: u32, bpp: u32) -> Result<()> {
+    write_jpeg_with(path, px, w, h, bpp, None)
+}
+
+/// vodka-bench: a JPEG at `quality` (0-1) with full colour resolution (4:4:4, no chroma
+/// subsampling): the full-size stills of the picture comparison (`stills-full/`).
+pub fn write_jpeg_quality(path: &Path, px: &[u8], w: u32, h: u32, bpp: u32, quality: f32) -> Result<()> {
+    let _com = ComGuard::init();
+    write_jpeg_with(path, px, w, h, bpp, Some(quality.clamp(0.0, 1.0)))
+}
+
+/// The encoder's options: `ImageQuality` (VT_R4) and `JpegYCrCbSubsampling` 4:4:4 (VT_UI1).
+unsafe fn jpeg_options(props: &windows::Win32::System::Com::StructuredStorage::IPropertyBag2, quality: f32) -> Result<()> {
+    use windows::Win32::System::Com::StructuredStorage::PROPBAG2;
+    use windows::Win32::System::Variant::{VARIANT, VT_R4, VT_UI1};
+    let mut names = [wide("ImageQuality"), wide("JpegYCrCbSubsampling")];
+    let bag = |n: &mut Vec<u16>, vt| PROPBAG2 { pstrName: windows::core::PWSTR(n.as_mut_ptr()), vt, ..Default::default() };
+    let [q, s] = &mut names;
+    let opts = [bag(q, VT_R4), bag(s, VT_UI1)];
+    let mut vals: [VARIANT; 2] = std::mem::zeroed();
+    (*vals[0].Anonymous.Anonymous).vt = VT_R4;
+    (*vals[0].Anonymous.Anonymous).Anonymous.fltVal = quality;
+    (*vals[1].Anonymous.Anonymous).vt = VT_UI1;
+    (*vals[1].Anonymous.Anonymous).Anonymous.bVal = WICJpegYCrCbSubsampling444.0 as u8;
+    props.Write(2, opts.as_ptr(), vals.as_ptr())?;
+    Ok(())
+}
+
+fn write_jpeg_with(path: &Path, px: &[u8], w: u32, h: u32, bpp: u32, quality: Option<f32>) -> Result<()> {
     let packed;
     let px = if bpp == 4 {
         packed = px.chunks_exact(4).flat_map(|c| [c[0], c[1], c[2]]).collect::<Vec<u8>>();
@@ -1124,6 +1152,9 @@ pub(crate) fn write_jpeg(path: &Path, px: &[u8], w: u32, h: u32, bpp: u32) -> Re
         let mut props = None;
         enc.CreateNewFrame(&mut frame, &mut props)?;
         let frame = frame.ok_or("no JPEG frame")?;
+        if let (Some(q), Some(p)) = (quality, props.as_ref()) {
+            jpeg_options(p, q)?;
+        }
         frame.Initialize(props.as_ref())?;
         frame.SetSize(w, h)?;
         let mut fmt = GUID_WICPixelFormat24bppBGR;

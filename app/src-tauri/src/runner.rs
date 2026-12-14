@@ -1067,6 +1067,9 @@ pub(crate) struct Ctx {
     input_script: Option<bench_win::inputguard::Script>,
     /// Keep data/ after the HTML is written (`[output] keep_raw`, the checkbox, `--keep-raw`).
     keep_raw: bool,
+    /// vodka-bench: the static-camera shots' stills also at full size, at the output resolution
+    /// (`stills-full/`, `--full-stills`, `[output] full_stills`), for the picture comparison.
+    full_stills: bool,
     /// `<base>-mosaic.jpg` of the stills after the run (on by default; the checkbox, `--no-mosaic`,
     /// `[output] stills_mosaic = false`).
     stills_mosaic: bool,
@@ -1435,6 +1438,7 @@ pub fn start(svc: &RealService, req: RunRequest, sink: Arc<dyn RunSink>) -> Serv
         desktop: svc.opts.desktop.as_ref().map(|d| d.1.clone()),
         input_script: svc.opts.input_script.clone(),
         keep_raw: req.advanced.keep_raw || cfg["output"]["keep_raw"].as_bool().unwrap_or(false),
+        full_stills: req.advanced.full_stills || cfg["output"]["full_stills"].as_bool().unwrap_or(false),
         stills_mosaic: req.advanced.mosaic && cfg["output"]["stills_mosaic"].as_bool().unwrap_or(true),
         legacy_layout: svc.opts.legacy_layout,
         portwatch: portwatch_run, portwatch_note,
@@ -4403,6 +4407,10 @@ fn run_once(ctx: &Ctx, ctl: &Arc<RunCtl>, sink: &Arc<dyn RunSink>, delivery: &Ar
             if ctx.evidence_screenshot {
                 st.keep_evidence(defs::evidence_shot(&ctx.path.data).as_deref());
             }
+            // vodka-bench: the static-camera shots at full size too (the moving ones never compare)
+            if ctx.full_stills {
+                st.keep_full(defs::path_shots(&ctx.path.data).iter().filter(|s| s["camera"] == "static").filter_map(|s| s["id"].as_str().map(String::from)));
+            }
             stills = Some(st);
         }
         // the progress overlay on the game window only: never on a hidden, minimised, tiny, helper or
@@ -6120,6 +6128,7 @@ fn run_once(ctx: &Ctx, ctl: &Arc<RunCtl>, sink: &Arc<dyn RunSink>, delivery: &Ar
             }
         }
         let evidence_frame = if ctx.evidence_screenshot { st.take_evidence(Duration::from_secs(10)) } else { None };
+        let full_frames = if ctx.full_stills { st.take_full(Duration::from_secs(10)) } else { vec![] };
         let (all, contact) = st.finish(Duration::from_secs(20));
         let mut grab: Vec<f64> = all.iter().filter(|s| s.error.is_none()).map(|s| s.grab_ms).collect();
         grab.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
@@ -6136,6 +6145,13 @@ fn run_once(ctx: &Ctx, ctl: &Arc<RunCtl>, sink: &Arc<dyn RunSink>, delivery: &Ar
                          "grab_ms": {"median": grab.get(grab.len() / 2), "max": grab.last()}});
         if ctx.evidence_screenshot {
             doc["evidence"] = evidence_screenshot(&ctx, &run_dir, evidence_frame, &ev);
+        }
+        // vodka-bench: the full-size stills, written now that the pass is over (never during it)
+        if ctx.full_stills && !wd.fired() {
+            let target = ctx.settings.get("output_resolution").and_then(Value::as_str).and_then(bench_core::resample::parse_size);
+            doc["full"] = bench_win::stills::write_full(&run_dir, full_frames, target);
+            ev.ev(json!({"event": "full-stills", "written": doc["full"]["stills"].as_array().map(|a| a.iter().filter(|s| !s["file"].is_null()).count()),
+                         "target": doc["full"]["target"]}));
         }
         // once the watchdog has finalised the run folder, this late thread writes no file beside its report
         if !wd.fired() {

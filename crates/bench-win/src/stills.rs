@@ -28,6 +28,12 @@ use crate::video::{contact_sheet, grab_frame, write_jpeg, ComGuard, FullFrame, G
 
 /// Widest saved still: larger grabs are box-averaged down by a whole factor.
 pub const MAX_JPEG_WIDTH: u32 = 1920;
+/// vodka-bench: the most full-size stills held in memory during a run (a 2560x1440 grab is 14.7 MB;
+/// the standard path's 6 static shots take 12, a short run's 2 take 4).
+pub const MAX_FULL_STILLS: usize = 16;
+/// vodka-bench: the full-size stills' folder in the run folder, and their JPEG quality (4:4:4).
+pub const FULL_DIR: &str = "stills-full";
+pub const FULL_JPEG_QUALITY: f32 = 0.95;
 /// How long one grab may wait for a compositor frame.
 pub const GRAB_TIMEOUT: Duration = Duration::from_secs(4);
 /// A still taken this long after it was asked for is `late`.
@@ -95,6 +101,10 @@ struct State {
     /// the shot whose first still is also kept at full size ([`Stills::keep_evidence`])
     evidence_shot: Option<String>,
     evidence: Option<EvidenceFrame>,
+    /// vodka-bench: the shots whose stills are also kept at full size ([`Stills::keep_full`]),
+    /// and those stills, held in memory until the run has ended ([`write_full`]).
+    full_shots: Option<std::collections::HashSet<String>>,
+    full: Vec<(String, usize, FullFrame)>,
     done: Vec<Still>,
     /// The shot's still, downscaled BGR, for the contact sheet: (title, w, h, bgr).
     thumbs: Vec<(String, u32, u32, Vec<u8>)>,
@@ -266,7 +276,20 @@ impl Stills {
                                 let g = st.0.lock().unwrap_or_else(|e| e.into_inner());
                                 g.evidence_shot.as_deref() == Some(job.shot.as_str()) && g.evidence.is_none()
                             };
-                            if keep {
+                            // vodka-bench: the full-size still, written after the run ([`write_full`])
+                            let full = {
+                                let g = st.0.lock().unwrap_or_else(|e| e.into_inner());
+                                g.full_shots.as_ref().is_some_and(|s| s.contains(&job.shot)) && g.full.len() < MAX_FULL_STILLS
+                            };
+                            if full {
+                                let copy = FullFrame { width: f.width, height: f.height, bgra: if keep { f.bgra.clone() } else { Vec::new() } };
+                                let (keep_f, held) = if keep { (Some(f), copy) } else { (None, f) };
+                                st.0.lock().unwrap_or_else(|e| e.into_inner()).full.push((job.shot.clone(), job.n, held));
+                                if let Some(f) = keep_f {
+                                    st.0.lock().unwrap_or_else(|e| e.into_inner()).evidence =
+                                        Some(EvidenceFrame { shot: job.shot.clone(), frame: f, method: method.into(), taken });
+                                }
+                            } else if keep {
                                 st.0.lock().unwrap_or_else(|e| e.into_inner()).evidence =
                                     Some(EvidenceFrame { shot: job.shot.clone(), frame: f, method: method.into(), taken });
                             } else {
@@ -313,6 +336,28 @@ impl Stills {
     /// Keep the first still of `shot` at full size too, for the evidence screenshot (None: none).
     pub fn keep_evidence(&self, shot: Option<&str>) {
         self.state.0.lock().unwrap_or_else(|e| e.into_inner()).evidence_shot = shot.map(String::from);
+    }
+
+    /// vodka-bench: keep the stills of these shots at full size too (`--full-stills`), written after
+    /// the run by [`write_full`] (never during the measured pass).
+    pub fn keep_full(&self, shots: impl IntoIterator<Item = String>) {
+        self.state.0.lock().unwrap_or_else(|e| e.into_inner()).full_shots = Some(shots.into_iter().collect());
+    }
+
+    /// vodka-bench: the full-size stills kept ([`keep_full`]), once the queued stills are done
+    /// (waits at most `limit`): (shot, n, picture).
+    pub fn take_full(&self, limit: Duration) -> Vec<(String, usize, FullFrame)> {
+        let (m, cv) = &*self.state;
+        let mut g = m.lock().unwrap_or_else(|e| e.into_inner());
+        let until = Instant::now() + limit;
+        while g.queued > 0 {
+            let now = Instant::now();
+            if now >= until {
+                break;
+            }
+            g = cv.wait_timeout(g, until - now).map(|r| r.0).unwrap_or_else(|e| e.into_inner().0);
+        }
+        std::mem::take(&mut g.full)
     }
 
     /// The evidence screenshot's full-size picture, once the queued stills are done (waits at most
@@ -410,6 +455,47 @@ pub fn write_evidence(run_dir: &Path, ev: &EvidenceFrame, target: Option<(u32, u
     }))
 }
 
+/// vodka-bench: the size a full-size still is saved at: the run's output resolution `target` when
+/// the grab has the same shape (a window drawn at the desktop's size, 2560x1440 for a 1920x1080
+/// output, comes back to the game's own output size), else the grab's own size.
+pub fn full_size(w: u32, h: u32, target: Option<(u32, u32)>) -> (u32, u32) {
+    match target.filter(|t| t.0 > 0 && t.1 > 0 && w > 0 && h > 0) {
+        Some((tw, th)) if ((w as f64 / h as f64) / (tw as f64 / th as f64) - 1.0).abs() <= bench_core::resample::SAME_ASPECT => (tw, th),
+        _ => (w, h),
+    }
+}
+
+/// vodka-bench: write the full-size stills ([`Stills::take_full`]) as `stills-full/<shot>-<n>.jpg`
+/// (JPEG 0.95, 4:4:4) at the run's output resolution ([`full_size`]; Lanczos-3 when resized).
+/// After the run only. Returns their records.
+pub fn write_full(run_dir: &Path, frames: Vec<(String, usize, FullFrame)>, target: Option<(u32, u32)>) -> serde_json::Value {
+    let dir = run_dir.join(FULL_DIR);
+    let mut recs = vec![];
+    if !frames.is_empty() {
+        let _ = std::fs::create_dir_all(&dir);
+    }
+    let _com = ComGuard::init();
+    for (shot, n, f) in frames {
+        let name = format!("{}-{}.jpg", safe_name(&shot), n);
+        let (dw, dh) = full_size(f.width, f.height, target);
+        let res = if f.width == 0 || f.height == 0 || f.bgra.len() < (f.width * f.height * 4) as usize {
+            Err(format!("the picture is empty ({}x{})", f.width, f.height))
+        } else {
+            let bgr: Vec<u8> = f.bgra.chunks_exact(4).flat_map(|c| [c[0], c[1], c[2]]).collect();
+            drop(f.bgra);
+            let out = if (dw, dh) != (f.width, f.height) { bench_core::resample::lanczos3_resize(&bgr, f.width, f.height, 3, dw, dh) } else { bgr };
+            crate::video::write_jpeg_quality(&dir.join(&name), &out, dw, dh, 3, FULL_JPEG_QUALITY).map_err(|e| e.to_string())
+        };
+        recs.push(match res {
+            Ok(()) => serde_json::json!({"shot": shot, "n": n, "file": format!("{FULL_DIR}/{name}"), "width": dw, "height": dh,
+                                         "captured": format!("{}x{}", f.width, f.height), "resized": (dw, dh) != (f.width, f.height)}),
+            Err(e) => serde_json::json!({"shot": shot, "n": n, "file": null, "error": e}),
+        });
+    }
+    serde_json::json!({"folder": FULL_DIR, "quality": FULL_JPEG_QUALITY, "chroma": "4:4:4", "target": target.map(|(a, b)| format!("{a}x{b}")),
+                       "note": "full-size stills for the picture comparison (vodka-bench quality uses them when both runs have them)", "stills": recs})
+}
+
 /// A shot's still from the run's video (the last resort, after the recorder has finished the
 /// MP4): the frame at `video_s`, saved as `stills/<shot>-0.jpg`; (file relative to the run folder,
 /// width, height). `want`: the recorder's output size.
@@ -497,6 +583,45 @@ mod tests {
         assert!(st2.take_evidence(Duration::from_secs(20)).is_none());
         drop(st.finish(Duration::from_secs(20)));
         drop(st2.finish(Duration::from_secs(20)));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn full_stills_are_kept_for_the_listed_shots_and_written_at_the_output_size() {
+        let dir = std::env::temp_dir().join(format!("bench-win-full-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        // a window drawn at the desktop's size (here 640x360 for a 480x270 output)
+        let st = Stills::start_with(&dir, move |_| Ok(Grabbed { frame: frame(640, 360, 0), fresh: true }));
+        st.keep_full(["house-yard-wide".to_string()]);
+        st.keep_evidence(Some("house-yard-wide"));
+        st.grab("kitchen", "Kitchen", "kitchen", 0, epoch() + 60.0);
+        st.grab("house-yard-wide", "House", "house-yard-wide", 0, epoch() + 60.0);
+        st.grab("house-yard-wide", "House", "house-yard-wide", 1, epoch() + 60.0);
+        let full = st.take_full(Duration::from_secs(20));
+        assert_eq!(full.iter().map(|f| (f.0.as_str(), f.1)).collect::<Vec<_>>(), [("house-yard-wide", 0), ("house-yard-wide", 1)]);
+        assert!(full.iter().all(|f| f.2.bgra.len() == 640 * 360 * 4), "kept whole, the evidence's copy too");
+        assert!(st.take_evidence(Duration::from_secs(5)).is_some_and(|e| e.frame.bgra.len() == 640 * 360 * 4), "the evidence keeps its picture");
+        let rec = write_full(&dir, full, Some((480, 270)));
+        let recs = rec["stills"].as_array().unwrap();
+        assert_eq!(recs.len(), 2);
+        assert_eq!((recs[0]["file"].as_str(), recs[0]["width"].as_u64(), recs[0]["resized"].as_bool()), (Some("stills-full/house-yard-wide-0.jpg"), Some(480), Some(true)));
+        let img = crate::imageio::decode(&dir.join("stills-full/house-yard-wide-1.jpg")).unwrap();
+        assert_eq!((img.w, img.h), (480, 270));
+        assert!(!dir.join("stills-full/kitchen-0.jpg").exists(), "only the listed shots");
+        // another shape than the output: kept at its own size
+        assert_eq!(full_size(640, 480, Some((1920, 1080))), (640, 480));
+        assert_eq!(full_size(2560, 1440, Some((1920, 1080))), (1920, 1080));
+        assert_eq!(full_size(1920, 1080, None), (1920, 1080));
+        // the quality and 4:4:4 options reach the encoder: a noisy picture comes out larger than
+        // with the stills' default JPEG (0.9, 4:2:0)
+        let noisy: Vec<u8> = (0..256u32 * 256 * 3).map(|i| (i.wrapping_mul(2654435761) >> 13) as u8).collect();
+        let _com = ComGuard::init();
+        write_jpeg(&dir.join("d.jpg"), &noisy, 256, 256, 3).unwrap();
+        crate::video::write_jpeg_quality(&dir.join("q.jpg"), &noisy, 256, 256, 3, FULL_JPEG_QUALITY).unwrap();
+        let size = |n: &str| std::fs::metadata(dir.join(n)).unwrap().len();
+        assert!(size("q.jpg") > size("d.jpg") * 11 / 10, "{} vs {}", size("q.jpg"), size("d.jpg"));
+        drop(st.finish(Duration::from_secs(20)));
         let _ = std::fs::remove_dir_all(&dir);
     }
 

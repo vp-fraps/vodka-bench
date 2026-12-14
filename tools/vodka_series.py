@@ -258,6 +258,10 @@ def run_pass(S: dict, cfg: dict, env: dict[str, str], out_root: Path, label: str
     argv.append("--warm-then-run" if S.get("warmup", "warm-then-run") == "warm-then-run" else "--no-warmup")
     if S.get("short", True):
         argv.append("--short")
+    # the static shots' stills at the game's output size (data/stills-full/, JPEG 0.95 4:4:4, about
+    # 1 MB each): the picture comparison sees an upscaler's blur ("full_stills": false: off)
+    if S.get("full_stills", True):
+        argv.append("--full-stills")
     for k, v in env.items():
         argv += ["--port-env", f"{k}={v}"]
     before = {p.name for p in passes.iterdir() if p.is_dir()}

@@ -46,8 +46,10 @@ pub enum Cmd {
     ReportFromRun(ReportFromRunArgs),
     /// A run's score; --image writes its result image, --html its one file, --from re-reads a run's HTML
     Report(ReportArgs),
-    /// vodka-bench: picture quality of a run against a reference run (SSIM and mean difference of
-    /// each shot's stills; both runs made with --keep-raw). JSON on stdout or in --output
+    /// vodka-bench: how far a run's pictures are from a reference run's ("ecart d'image": SSIM and
+    /// mean difference of each shot's stills; both runs made with --keep-raw; the full-size stills
+    /// of --full-stills when both have them). A distance, not a quality: a better picture is far
+    /// too. JSON on stdout or in --output; --sheet writes a side-by-side sheet to judge by eye
     Quality {
         /// The run folder to judge
         run: PathBuf,
@@ -56,6 +58,17 @@ pub enum Cmd {
         reference: PathBuf,
         #[arg(short, long)]
         output: Option<PathBuf>,
+        /// Also write a side-by-side sheet (JPEG): the reference and the run, one row per shot
+        #[arg(long)]
+        sheet: Option<PathBuf>,
+        /// The sheet's shots, comma-separated (default: every shot)
+        #[arg(long, value_delimiter = ',')]
+        sheet_shots: Vec<String>,
+        /// The sheet's labels for the reference and the run
+        #[arg(long, default_value = "base")]
+        reference_label: String,
+        #[arg(long, default_value = "configuration")]
+        label: String,
     },
     /// Identify a port folder or executable and show its capabilities
     Detect {
@@ -244,6 +257,10 @@ pub struct LaunchArgs {
     /// Keep the raw files (data/) after the run's HTML is written
     #[arg(long)]
     pub keep_raw: bool,
+    /// vodka-bench: also keep the static-camera shots' stills at full size, at the run's output
+    /// resolution (data/stills-full/, JPEG 0.95 4:4:4, about 1 MB each), for `quality`
+    #[arg(long)]
+    pub full_stills: bool,
     /// Write `<run>-mosaic.jpg`: every shot's still, labelled with its name and fps. On by
     /// default since 1.0.14, so this changes nothing (kept for older scripts)
     #[arg(long, alias = "stills-mosaic", conflicts_with = "no_mosaic")]
@@ -370,8 +387,14 @@ fn dispatch(svc: &dyn Service, cmd: Cmd, out: &mut dyn Write) -> Result<i32, Box
                 Ok(1)
             }
         }
-        Cmd::Quality { run, reference, output } => {
-            let v = crate::quality::compare(&run, &reference)?;
+        Cmd::Quality { run, reference, output, sheet, sheet_shots, reference_label, label } => {
+            let mut v = crate::quality::compare(&run, &reference)?;
+            if let Some(f) = sheet {
+                v["sheet"] = match crate::quality::sheet(&run, &reference, &f, &sheet_shots, (&reference_label, &label)) {
+                    Ok(r) => r,
+                    Err(e) => serde_json::json!({"file": null, "error": e}),
+                };
+            }
             let text = serde_json::to_string_pretty(&v)?;
             match output {
                 Some(o) => std::fs::write(&o, text)?,
@@ -678,6 +701,7 @@ fn launch(svc: &dyn Service, a: LaunchArgs, out: &mut dyn Write) -> Result<i32, 
     let output = a.output.unwrap_or(cfg.output_dir);
     let mut advanced = cfg.advanced;
     advanced.keep_raw |= a.keep_raw;
+    advanced.full_stills |= a.full_stills;
     if a.no_mosaic {
         advanced.mosaic = false;
     }
