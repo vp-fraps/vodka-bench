@@ -1261,7 +1261,11 @@ pub(crate) fn port_switches(profile: &layers::Profile, asked: &Overrides) -> Res
         }
         let v = v.trim();
         let b = v.as_bytes();
-        if v.contains(['\\', '/', '%']) || (b.len() >= 2 && b[0].is_ascii_alphabetic() && b[1] == b':') {
+        // vodka-bench: a percentage (`LARP_DRAW_SCALE=80%`) is a value, not a variable: one `%`,
+        // last, after a number. Any other `%` (`%LOCALAPPDATA%`, `%TEMP%\x`) still names a folder.
+        let percent = v.strip_suffix('%').is_some_and(|n| !n.is_empty() && n.bytes().all(|c| c.is_ascii_digit() || c == b'.'));
+        let pct_ok = !v.contains('%') || percent;
+        if v.contains(['\\', '/']) || !pct_ok || (b.len() >= 2 && b[0].is_ascii_alphabetic() && b[1] == b':') {
             return Err(format!("{k}={v}: a port switch's value is never a path."));
         }
         out.insert(key, v.to_string());
@@ -7824,10 +7828,11 @@ mod tests {
             let e = super::port_switches(lr, &asked(&[(k, "x")])).unwrap_err();
             assert!(e.contains("sets this one itself"), "{k}: {e}");
         }
-        // one the preset sets (any settings map's key): presets are not changed per run
+        // vodka-bench: one the preset sets (any settings map's key) may be changed per run, after the
+        // preset's (GTAVI-Bench refused it: "the preset sets this one")
         for k in ["LONGROAD_HW_RT", "LONGROAD_BVH_BUILDER", "LONGROAD_AMBIENT", "LONGROAD_FULLSCREEN"] {
-            let e = super::port_switches(lr, &asked(&[(k, "0")])).unwrap_err();
-            assert!(e.contains("the preset sets this one"), "{k}: {e}");
+            let ok = super::port_switches(lr, &asked(&[(k, "0")])).unwrap();
+            assert_eq!(ok.get(k).map(String::as_str), Some("0"), "{k}");
         }
         // a preload or a build of shaders before the game: never (owner: "never build all shaders")
         let darner = all.get("darner").expect("the darner profile");
@@ -7840,9 +7845,14 @@ mod tests {
             let e = super::port_switches(lr, &asked(&[(k, "x")])).unwrap_err();
             assert!(e.contains("names a folder or a file"), "{k}: {e}");
         }
-        for v in [r"C:\Users\Alex\AppData\Local\longroad", "D:x", "../up", "%LOCALAPPDATA%"] {
+        for v in [r"C:\Users\Alex\AppData\Local\longroad", "D:x", "../up", "%LOCALAPPDATA%", "%TEMP%", "80%x", "%80", "80%%", "%", "8%0%"] {
             let e = super::port_switches(lr, &asked(&[("LONGROAD_HEAP_TWIN", v)])).unwrap_err();
             assert!(e.contains("never a path"), "{v}: {e}");
+        }
+        // vodka-bench: a percentage is a value (LARP_DRAW_SCALE=80%, refused on 14/12/2026)
+        for v in ["80%", "100%", "62.5%", " 70% "] {
+            let ok = super::port_switches(lr, &asked(&[("LONGROAD_HEAP_TWIN", v)])).unwrap();
+            assert_eq!(ok.get("LONGROAD_HEAP_TWIN").map(String::as_str), Some(v.trim()), "{v}");
         }
         // a locked build takes nothing Bench decides: refused whatever the name (upper or lower case)
         let locked = all.get("victory-locked").expect("the victory-locked profile");

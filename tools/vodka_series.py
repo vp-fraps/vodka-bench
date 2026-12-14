@@ -72,8 +72,16 @@ def read_run_pascal(path: Path) -> dict[str, str]:
     out = {}
     for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
         m = re.match(r'\s*set\s+"(LARP_[A-Z0-9_]+)=([^"]*)"\s*$', line, re.I)
-        if m and m.group(1).upper() not in BASE_SKIP and "%" not in m.group(2):
-            out[m.group(1).upper()] = m.group(2)
+        if not m or m.group(1).upper() in BASE_SKIP:
+            continue
+        v = m.group(2)
+        # a percentage is written 80%% in a .cmd file (cmd's escape); any other % is a %VARIABLE%
+        pct = re.fullmatch(r"\s*([\d.]+)%%\s*", v)
+        if pct:
+            v = pct.group(1) + "%"
+        elif "%" in v:
+            continue
+        out[m.group(1).upper()] = v
     return out
 
 
