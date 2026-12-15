@@ -2722,8 +2722,10 @@
             "settle",
             "warmup",
             "hold",
-            "move"
-          ]
+            "move",
+            "game"
+          ],
+          "description": "game (vodka-bench v2, additive): a path segment played with the title's own camera (camera-path.schema.json)."
         },
         "measured": {
           "type": "boolean"

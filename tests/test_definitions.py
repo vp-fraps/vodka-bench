@@ -35,13 +35,17 @@ def test_everything_loads():
         s = load_scenario(i)
         load_path(s.data["path"])
         load_preset(s.data["preset"])
-    assert all_ids("scenarios", ".toml") == ["standard"] and all_ids("paths", ".json") == ["standard"]   # one scenario
+    # the standard scenario, plus vodka-bench v2's (vodka-*), each with its own path of the same id
+    scenarios = all_ids("scenarios", ".toml")
+    assert "standard" in scenarios and all(i == "standard" or i.startswith("vodka-") for i in scenarios)
+    assert all(load_scenario(i).data["path"] == i for i in scenarios)
+    assert set(scenarios) <= set(all_ids("paths", ".json"))
     profiles = load_profiles()
     assert set(profiles) == {"victory", "victory-menu", "victory-env", "victory-base", "darner", "sixmoon", "longroad",
                              "blackbebe", "leonida", "jaxe", "generic", "unknown", "vesper", "leila", "victory-bogdy",
                              "nova", "openscarlett", "fitgirl", "hitman-v7", "revictory", "victory-xmem",
                              "victory-fsr4k", "victory-xess", "victory-intel", "victory-locked", "minivi", "jaxe-amd", "razda4a-xen",
-                             "percyscarlett", "midrange-lab", "arc-b580-notes", "larp", "minivi-v2"}
+                             "percyscarlett", "midrange-lab", "arc-b580-notes", "larp", "minivi-v2", "vodka"}
     assert "_template" not in profiles and "template" not in profiles
 
 
@@ -88,7 +92,7 @@ def test_capability_matrices_are_complete():
 
 def test_standard_is_many_unique_shots():
     p = load_path("standard").data
-    assert p["fixed_length_s"] <= MAX_FIXED_LENGTH_S == 300
+    assert p["fixed_length_s"] <= 300 and MAX_FIXED_LENGTH_S == 900   # vodka-bench v2: longer paths allowed, not this one
     shots = path_shots(p)
     # 0.6.0 (owner 2026-12-04): redundant shots cut, a busy road with traffic in, 10 shots (owner "we do 10 shots now"), 253 s
     assert len(shots) == 10 and len({s["id"] for s in shots}) == len(shots)   # owner: no redundant shots
@@ -133,8 +137,8 @@ def test_shot_rules():
     assert check_shots(p) == []
     longer = dict(p, segments=[dict(p["segments"][0], duration_s=15.0), *p["segments"][1:]])
     assert any("adds up" in x for x in check_shots(longer))
-    over = dict(p, fixed_length_s=360.0)
-    assert any("over 300" in x for x in check_shots(over)) and validate_against(over, "camera-path.schema.json")
+    over = dict(p, fixed_length_s=960.0)
+    assert any("over 900" in x for x in check_shots(over)) and validate_against(over, "camera-path.schema.json")
     two = dict(p, segments=[*p["segments"], dict(p["segments"][1], id="indoor-static-2")], fixed_length_s=280.0)
     assert any("exactly one measure" in x for x in check_shots(two))
     measured_transition = dict(p, segments=[dict(s, measured=True) if s["role"] == "transition" else s for s in p["segments"]])

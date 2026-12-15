@@ -142,7 +142,9 @@ def check_path_semantics(d: dict) -> list[str]:
     return out
 
 
-MAX_FIXED_LENGTH_S = 300.0
+# vodka-bench v2: 900 s, as bench-core (crates/bench-core/src/defs.rs) and the path schema; the complete
+# path (vodka-complet) is 599 s. The standard path stays within 300 s (tests/test_definitions.py).
+MAX_FIXED_LENGTH_S = 900.0
 
 
 def segment_poses(seg: dict) -> list[str]:
