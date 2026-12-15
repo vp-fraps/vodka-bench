@@ -48,12 +48,12 @@
     },
     {
       "id": "jeu-2",
-      "title": "La caméra tourne (stick droit à droite)",
+      "title": "La caméra tourne un peu (stick droit à droite)",
       "area": "outdoor",
       "camera": "moving",
       "category": "streaming",
       "status": "scouted",
-      "description": "La caméra tourne (stick droit à droite) (caméra du jeu, appuis de l'émulateur)"
+      "description": "La caméra tourne un peu (stick droit à droite) (caméra du jeu, appuis de l'émulateur)"
     },
     {
       "id": "jeu-3",
@@ -75,30 +75,30 @@
     },
     {
       "id": "jeu-5",
-      "title": "Le personnage marche droit devant 4 s",
+      "title": "La caméra tourne encore",
       "area": "outdoor",
       "camera": "moving",
       "category": "streaming",
       "status": "scouted",
-      "description": "Le personnage marche droit devant 4 s (caméra du jeu, appuis de l'émulateur)"
+      "description": "La caméra tourne encore (caméra du jeu, appuis de l'émulateur)"
     },
     {
       "id": "jeu-6",
-      "title": "Il marche à droite 2 s",
+      "title": "Le personnage marche vers où regarde la caméra, 2,8 s",
       "area": "outdoor",
       "camera": "moving",
       "category": "streaming",
       "status": "scouted",
-      "description": "Il marche à droite 2 s (caméra du jeu, appuis de l'émulateur)"
+      "description": "Le personnage marche vers où regarde la caméra, 2,8 s (caméra du jeu, appuis de l'émulateur)"
     },
     {
       "id": "jeu-7",
-      "title": "Il marche à gauche 2 s",
+      "title": "Il marche encore 2,8 s",
       "area": "outdoor",
       "camera": "moving",
       "category": "streaming",
       "status": "scouted",
-      "description": "Il marche à gauche 2 s (caméra du jeu, appuis de l'émulateur)"
+      "description": "Il marche encore 2,8 s (caméra du jeu, appuis de l'émulateur)"
     },
     {
       "id": "jeu-8",
@@ -174,8 +174,8 @@
       "duration_s": 6.0,
       "pose": "house-yard-wide",
       "pad": [
-        "0s stick r 0.5 0",
-        "5.8s stick r 0 0"
+        "0s stick r 0.4 0",
+        "1.5s stick r 0 0"
       ],
       "description": "La caméra du jeu et les appuis de l'émulateur (essai de la voiture sans trainer)."
     },
@@ -188,8 +188,8 @@
       "duration_s": 6.0,
       "pose": "house-yard-wide",
       "pad": [
-        "0s stick r 0.5 0",
-        "5.8s stick r 0 0"
+        "0s stick r 0.4 0",
+        "1.5s stick r 0 0"
       ],
       "description": "La caméra du jeu et les appuis de l'émulateur (essai de la voiture sans trainer)."
     },
@@ -202,8 +202,8 @@
       "duration_s": 6.0,
       "pose": "house-yard-wide",
       "pad": [
-        "0s stick r 0.5 0",
-        "5.8s stick r 0 0"
+        "0s stick r 0.4 0",
+        "1.5s stick r 0 0"
       ],
       "description": "La caméra du jeu et les appuis de l'émulateur (essai de la voiture sans trainer)."
     },
@@ -216,8 +216,8 @@
       "duration_s": 6.0,
       "pose": "house-yard-wide",
       "pad": [
-        "0s stick l 0 0.6",
-        "4s stick l 0 0"
+        "0s stick r 0.4 0",
+        "1.5s stick r 0 0"
       ],
       "description": "La caméra du jeu et les appuis de l'émulateur (essai de la voiture sans trainer)."
     },
@@ -230,8 +230,8 @@
       "duration_s": 6.0,
       "pose": "house-yard-wide",
       "pad": [
-        "0s stick l 0.6 0",
-        "2s stick l 0 0"
+        "0s stick l 0 0.7",
+        "2.8s stick l 0 0"
       ],
       "description": "La caméra du jeu et les appuis de l'émulateur (essai de la voiture sans trainer)."
     },
@@ -244,8 +244,8 @@
       "duration_s": 6.0,
       "pose": "house-yard-wide",
       "pad": [
-        "0s stick l -0.6 0",
-        "2s stick l 0 0"
+        "0s stick l 0 0.7",
+        "2.8s stick l 0 0"
       ],
       "description": "La caméra du jeu et les appuis de l'émulateur (essai de la voiture sans trainer)."
     },

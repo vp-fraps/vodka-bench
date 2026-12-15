@@ -1,6 +1,7 @@
 """vodka-bench v2 : parcours d'essai de la caméra du jeu et des appuis de l'émulateur (la voiture, sans trainer).
 
     python tools/vodka_voiture.py              (paths/vodka-voiture-essai.json et scenarios/vodka-voiture-essai.toml)
+    python tools/vodka_voiture.py --essais     (vodka-essais-banc : les météos forcées, puis la caméra du jeu, un seul lancement)
 
 Un segment « game » rend la caméra au jeu et le point de chargement au personnage (la caméra du jeu suit le
 personnage), puis l'émulateur joue des appuis de manette (LARP_INPUT_SCRIPT, comptés depuis le début du
@@ -29,12 +30,13 @@ REPO = L.REPO
 # (plan, durée s, appuis, titre) : des plans « game » à la suite, chacun avec ses appuis
 ESSAI = [
     ("jeu-1", 6.0, [], "Caméra du jeu, sans appui"),
-    ("jeu-2", 6.0, ["0s stick r 0.5 0", "5.8s stick r 0 0"], "La caméra tourne (stick droit à droite)"),
-    ("jeu-3", 6.0, ["0s stick r 0.5 0", "5.8s stick r 0 0"], "La caméra tourne encore"),
-    ("jeu-4", 6.0, ["0s stick r 0.5 0", "5.8s stick r 0 0"], "La caméra tourne encore"),
-    ("jeu-5", 6.0, ["0s stick l 0 0.6", "4s stick l 0 0"], "Le personnage marche droit devant 4 s"),
-    ("jeu-6", 6.0, ["0s stick l 0.6 0", "2s stick l 0 0"], "Il marche à droite 2 s"),
-    ("jeu-7", 6.0, ["0s stick l -0.6 0", "2s stick l 0 0"], "Il marche à gauche 2 s"),
+    # captures à 3 s et 4,5 s de chaque plan : la caméra tourne de 0 à 1,5 s, puis ne bouge plus
+    ("jeu-2", 6.0, ["0s stick r 0.4 0", "1.5s stick r 0 0"], "La caméra tourne un peu (stick droit à droite)"),
+    ("jeu-3", 6.0, ["0s stick r 0.4 0", "1.5s stick r 0 0"], "La caméra tourne encore"),
+    ("jeu-4", 6.0, ["0s stick r 0.4 0", "1.5s stick r 0 0"], "La caméra tourne encore"),
+    ("jeu-5", 6.0, ["0s stick r 0.4 0", "1.5s stick r 0 0"], "La caméra tourne encore"),
+    ("jeu-6", 6.0, ["0s stick l 0 0.7", "2.8s stick l 0 0"], "Le personnage marche vers où regarde la caméra, 2,8 s"),
+    ("jeu-7", 6.0, ["0s stick l 0 0.7", "2.8s stick l 0 0"], "Il marche encore 2,8 s"),
     ("jeu-8", 6.0, ["0s press Y 300"], "Y (entrer dans un véhicule, s'il y en a un tout près)"),
 ]
 
@@ -62,8 +64,22 @@ def essai() -> tuple[dict, str]:
     return path, L.scenario_text("vodka-voiture-essai", f"vodka-bench v2 : essai de la caméra du jeu, {len(shots)} plans, {total:.0f} s")
 
 
+def essais_banc() -> tuple[dict, str]:
+    """Les deux essais en un lancement : vodka-meteo-essai (une météo forcée par plan), puis vodka-voiture-essai."""
+    m, _ = L.meteo_essai()
+    v, _ = essai()
+    if set(m["poses"]) & set(v["poses"]):
+        raise SystemExit("poses en double")
+    total = m["fixed_length_s"] + v["fixed_length_s"]
+    path = L.base_path(json.loads((REPO / "paths" / "standard.json").read_text(encoding="utf-8")), "vodka-essais-banc",
+                       f"vodka-bench v2 : essais du banc (météos forcées, caméra du jeu), {len(m['shots']) + len(v['shots'])} plans, {total:.0f} s",
+                       "Essais (15/12/2026) : vodka-meteo-essai puis vodka-voiture-essai, en un lancement. Jamais une mesure.",
+                       m["shots"] + v["shots"], {**m["poses"], **v["poses"]}, m["segments"] + v["segments"], total)
+    return path, L.scenario_text("vodka-essais-banc", f"vodka-bench v2 : essais du banc, {len(path['shots'])} plans, {total:.0f} s")
+
+
 def main() -> None:
-    path, sc = essai()
+    path, sc = essais_banc() if "--essais" in sys.argv else essai()
     nom = path["id"]
     (REPO / "paths" / f"{nom}.json").write_text(json.dumps(path, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     (REPO / "scenarios" / f"{nom}.toml").write_text(sc, encoding="utf-8", newline="\n")
