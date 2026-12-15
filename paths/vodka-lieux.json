@@ -1,0 +1,719 @@
+{
+  "schema": "gtavi-bench/camera-path/1.3.0",
+  "id": "vodka-lieux",
+  "version": "1.0.0",
+  "status": "scouted",
+  "title": "vodka-bench v2 : lieux du trainer (aéroport, route, lac, forêt, montagne, mer, boîte de nuit, ville de jour et de nuit) et vues de près, 13 plans fixes, 288 s",
+  "description": "Parcours vodka-bench v2 (15/12/2026), fabriqué par tools/vodka_lieux.py : les lieux enregistrés dans le trainer gta6master le 13/12 deviennent des caméras posées au même endroit et au même cap, sans téléportation (le personnage reste dans la maison de la sauvegarde, le point de chargement du décor suit la caméra). Plus trois vues de près (dessous de la maison, rive du lac, sol de la forêt) pour les ombres de feuilles et le relief. Midi, la ville de nuit en dernier (23:00). Météo non figée.",
+  "game_build": "1.0.2.1",
+  "save": "benchmark-save-v1.0",
+  "area": "mixed",
+  "fixed_length_s": 288.0,
+  "clock": {
+    "pin_time_of_day": true,
+    "time_of_day": "12:00",
+    "pin_weather": false,
+    "weather": null,
+    "notes": "Horloge en pause à midi ; le plan de nuit pose 23:00 au début de son réglage. Météo non figée (v2 : à faire)."
+  },
+  "timing": {
+    "world_entry_to_pin_s": 3.0,
+    "settle_s": 0.0,
+    "warmup_s": 0.0,
+    "boundary_rule": "present_time"
+  },
+  "requires": [
+    "camera_pin",
+    "clock_pin",
+    "camera_path_player"
+  ],
+  "shots": [
+    {
+      "id": "maison-pres",
+      "title": "Maison : le dessous de la maison sur pilotis, de près (ombres, relief)",
+      "area": "indoor",
+      "camera": "static",
+      "category": "indoor-static",
+      "status": "scouted",
+      "description": "Maison : le dessous de la maison sur pilotis, de près (ombres, relief)"
+    },
+    {
+      "id": "aeroport",
+      "title": "Aéroport, vue du trainer",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Aéroport, vue du trainer",
+      "dynamic_content": "traffic",
+      "requires": [
+        "focus"
+      ]
+    },
+    {
+      "id": "route",
+      "title": "Route, vue du trainer",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Route, vue du trainer",
+      "dynamic_content": "traffic",
+      "requires": [
+        "focus"
+      ]
+    },
+    {
+      "id": "lac",
+      "title": "Lac, vue du trainer",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Lac, vue du trainer",
+      "requires": [
+        "focus"
+      ]
+    },
+    {
+      "id": "lac-rive-pres",
+      "title": "Lac de près : l'eau et la rive à quelques mètres",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Lac de près : l'eau et la rive à quelques mètres",
+      "requires": [
+        "focus"
+      ]
+    },
+    {
+      "id": "foret",
+      "title": "Forêt, vue du trainer",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Forêt, vue du trainer",
+      "requires": [
+        "focus"
+      ]
+    },
+    {
+      "id": "foret-sol-pres",
+      "title": "Forêt de près : le sol sous les arbres (ombres de feuilles, relief)",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Forêt de près : le sol sous les arbres (ombres de feuilles, relief)",
+      "requires": [
+        "focus"
+      ]
+    },
+    {
+      "id": "montagne",
+      "title": "Montagne (12 km de la maison), vue du trainer",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Montagne (12 km de la maison), vue du trainer",
+      "requires": [
+        "focus"
+      ]
+    },
+    {
+      "id": "mer",
+      "title": "Mer, vue du trainer",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Mer, vue du trainer",
+      "requires": [
+        "focus"
+      ]
+    },
+    {
+      "id": "boite",
+      "title": "Boîte de nuit, dehors, de jour",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Boîte de nuit, dehors, de jour",
+      "dynamic_content": "traffic",
+      "requires": [
+        "focus"
+      ]
+    },
+    {
+      "id": "boite-dedans",
+      "title": "Boîte de nuit, dedans (peut ne pas se charger sans le personnage)",
+      "area": "indoor",
+      "camera": "static",
+      "category": "indoor-static",
+      "status": "scouted",
+      "description": "Boîte de nuit, dedans (peut ne pas se charger sans le personnage)",
+      "requires": [
+        "focus"
+      ]
+    },
+    {
+      "id": "ville",
+      "title": "Ville de jour, vue du trainer",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Ville de jour, vue du trainer",
+      "dynamic_content": "traffic",
+      "requires": [
+        "focus"
+      ],
+      "hero": true
+    },
+    {
+      "id": "ville-nuit",
+      "title": "Ville de nuit (23:00), même vue",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Ville de nuit (23:00), même vue",
+      "dynamic_content": "traffic",
+      "time_of_day": "23:00",
+      "requires": [
+        "focus"
+      ]
+    }
+  ],
+  "poses": {
+    "maison-pres": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          0.0,
+          12.0,
+          -4.5
+        ],
+        "look_at_offset_m": [
+          0.0,
+          0.0,
+          -6.0
+        ]
+      },
+      "source": "vodka-bench v2 (15/12/2026) : près de la maison, vers le dessous (pilotis, ombres)"
+    },
+    "aeroport": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -4545.518,
+          -750.126,
+          -4.12
+        ],
+        "heading_deg": 290.39,
+        "pitch_deg": 0.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : lieu « aeroport » du trainer (-6895.86, -6283.36, 2.78), cap caméra -159.61 deg (jeu), 3.0 m en arrière, 0.7 m plus haut, tangage 0.0 deg"
+    },
+    "route": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          170.888,
+          4079.595,
+          -1.463
+        ],
+        "heading_deg": 141.85,
+        "pitch_deg": 0.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : lieu « route » du trainer (-2182.86, -1448.98, 5.44), cap caméra 51.85 deg (jeu), 3.0 m en arrière, 0.7 m plus haut, tangage 0.0 deg"
+    },
+    "lac": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2096.339,
+          7600.222,
+          -1.156
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": 0.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : lieu « lac » du trainer (-4444.92, 2070.88, 5.75), cap caméra -68.91 deg (jeu), 3.0 m en arrière, 0.7 m plus haut, tangage 0.0 deg"
+    },
+    "lac-rive-pres": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2093.54,
+          7601.302,
+          -1.256
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -30.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : lieu « lac » du trainer (-4444.92, 2070.88, 5.75), cap caméra -68.91 deg (jeu), 0.0 m en arrière, 0.6 m plus haut, tangage -30.0 deg"
+    },
+    "foret": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2157.91,
+          7606.261,
+          1.729
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": 0.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : lieu « foret » du trainer (-4508.77, 2078.79, 8.63), cap caméra -10.04 deg (jeu), 3.0 m en arrière, 0.7 m plus haut, tangage 0.0 deg"
+    },
+    "foret-sol-pres": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2157.387,
+          7609.215,
+          1.829
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -45.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : lieu « foret » du trainer (-4508.77, 2078.79, 8.63), cap caméra -10.04 deg (jeu), 0.0 m en arrière, 0.8 m plus haut, tangage -45.0 deg"
+    },
+    "montagne": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -1043.57,
+          11836.624,
+          388.437
+        ],
+        "heading_deg": 304.27,
+        "pitch_deg": 0.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : lieu « montagne » du trainer (-3393.26, 6303.72, 395.34), cap caméra -145.73 deg (jeu), 3.0 m en arrière, 0.7 m plus haut, tangage 0.0 deg"
+    },
+    "mer": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2788.506,
+          10194.2,
+          -5.203
+        ],
+        "heading_deg": 53.33,
+        "pitch_deg": 0.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : lieu « mer » du trainer (438.91, 4666.18, 1.70), cap caméra -36.67 deg (jeu), 3.0 m en arrière, 0.7 m plus haut, tangage 0.0 deg"
+    },
+    "boite": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          1679.017,
+          6767.975,
+          -4.119
+        ],
+        "heading_deg": 229.15,
+        "pitch_deg": 0.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : lieu « boite » du trainer (-674.33, 1235.28, 2.79), cap caméra 139.15 deg (jeu), 3.0 m en arrière, 0.7 m plus haut, tangage 0.0 deg"
+    },
+    "boite-dedans": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          1665.225,
+          6749.552,
+          -3.618
+        ],
+        "heading_deg": 77.63,
+        "pitch_deg": 0.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : lieu « boite-dedans » du trainer (-685.73, 1221.08, 3.29), cap caméra -12.37 deg (jeu), 2.0 m en arrière, 0.7 m plus haut, tangage 0.0 deg"
+    },
+    "ville": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          4133.212,
+          6876.089,
+          -2.86
+        ],
+        "heading_deg": 349.41,
+        "pitch_deg": 0.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : lieu « ville » du trainer (1784.78, 1345.11, 4.04), cap caméra -100.59 deg (jeu), 3.0 m en arrière, 0.7 m plus haut, tangage 0.0 deg"
+    },
+    "ville-nuit": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          4133.212,
+          6876.089,
+          -2.86
+        ],
+        "heading_deg": 349.41,
+        "pitch_deg": 0.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : lieu « ville » du trainer (1784.78, 1345.11, 4.04), cap caméra -100.59 deg (jeu), 3.0 m en arrière, 0.7 m plus haut, tangage 0.0 deg"
+    }
+  },
+  "segments": [
+    {
+      "id": "maison-pres-settle",
+      "shot": "maison-pres",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 4.0,
+      "pose": "maison-pres",
+      "description": "Non mesuré : la caméra vient d'arriver, le décor se charge."
+    },
+    {
+      "id": "maison-pres",
+      "shot": "maison-pres",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 12.0,
+      "pose": "maison-pres",
+      "description": "Mesuré : vue fixe, caméra et horloge figées."
+    },
+    {
+      "id": "aeroport-settle",
+      "shot": "aeroport",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 16.0,
+      "pose": "aeroport",
+      "description": "Non mesuré : la caméra vient d'arriver, le décor se charge."
+    },
+    {
+      "id": "aeroport",
+      "shot": "aeroport",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 12.0,
+      "pose": "aeroport",
+      "description": "Mesuré : vue fixe, caméra et horloge figées."
+    },
+    {
+      "id": "route-settle",
+      "shot": "route",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 16.0,
+      "pose": "route",
+      "description": "Non mesuré : la caméra vient d'arriver, le décor se charge."
+    },
+    {
+      "id": "route",
+      "shot": "route",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 12.0,
+      "pose": "route",
+      "description": "Mesuré : vue fixe, caméra et horloge figées."
+    },
+    {
+      "id": "lac-settle",
+      "shot": "lac",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 16.0,
+      "pose": "lac",
+      "description": "Non mesuré : la caméra vient d'arriver, le décor se charge."
+    },
+    {
+      "id": "lac",
+      "shot": "lac",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 12.0,
+      "pose": "lac",
+      "description": "Mesuré : vue fixe, caméra et horloge figées."
+    },
+    {
+      "id": "lac-rive-pres-settle",
+      "shot": "lac-rive-pres",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 3.0,
+      "pose": "lac-rive-pres",
+      "description": "Non mesuré : la caméra vient d'arriver, le décor se charge."
+    },
+    {
+      "id": "lac-rive-pres",
+      "shot": "lac-rive-pres",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 12.0,
+      "pose": "lac-rive-pres",
+      "description": "Mesuré : vue fixe, caméra et horloge figées."
+    },
+    {
+      "id": "foret-settle",
+      "shot": "foret",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 4.0,
+      "pose": "foret",
+      "description": "Non mesuré : la caméra vient d'arriver, le décor se charge."
+    },
+    {
+      "id": "foret",
+      "shot": "foret",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 12.0,
+      "pose": "foret",
+      "description": "Mesuré : vue fixe, caméra et horloge figées."
+    },
+    {
+      "id": "foret-sol-pres-settle",
+      "shot": "foret-sol-pres",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 3.0,
+      "pose": "foret-sol-pres",
+      "description": "Non mesuré : la caméra vient d'arriver, le décor se charge."
+    },
+    {
+      "id": "foret-sol-pres",
+      "shot": "foret-sol-pres",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 12.0,
+      "pose": "foret-sol-pres",
+      "description": "Mesuré : vue fixe, caméra et horloge figées."
+    },
+    {
+      "id": "montagne-settle",
+      "shot": "montagne",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 16.0,
+      "pose": "montagne",
+      "description": "Non mesuré : la caméra vient d'arriver, le décor se charge."
+    },
+    {
+      "id": "montagne",
+      "shot": "montagne",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 12.0,
+      "pose": "montagne",
+      "description": "Mesuré : vue fixe, caméra et horloge figées."
+    },
+    {
+      "id": "mer-settle",
+      "shot": "mer",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 16.0,
+      "pose": "mer",
+      "description": "Non mesuré : la caméra vient d'arriver, le décor se charge."
+    },
+    {
+      "id": "mer",
+      "shot": "mer",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 12.0,
+      "pose": "mer",
+      "description": "Mesuré : vue fixe, caméra et horloge figées."
+    },
+    {
+      "id": "boite-settle",
+      "shot": "boite",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 16.0,
+      "pose": "boite",
+      "description": "Non mesuré : la caméra vient d'arriver, le décor se charge."
+    },
+    {
+      "id": "boite",
+      "shot": "boite",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 12.0,
+      "pose": "boite",
+      "description": "Mesuré : vue fixe, caméra et horloge figées."
+    },
+    {
+      "id": "boite-dedans-settle",
+      "shot": "boite-dedans",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 4.0,
+      "pose": "boite-dedans",
+      "description": "Non mesuré : la caméra vient d'arriver, le décor se charge."
+    },
+    {
+      "id": "boite-dedans",
+      "shot": "boite-dedans",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 12.0,
+      "pose": "boite-dedans",
+      "description": "Mesuré : vue fixe, caméra et horloge figées."
+    },
+    {
+      "id": "ville-settle",
+      "shot": "ville",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 12.0,
+      "pose": "ville",
+      "description": "Non mesuré : la caméra vient d'arriver, le décor se charge."
+    },
+    {
+      "id": "ville",
+      "shot": "ville",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 12.0,
+      "pose": "ville",
+      "description": "Mesuré : vue fixe, caméra et horloge figées."
+    },
+    {
+      "id": "ville-nuit-settle",
+      "shot": "ville-nuit",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 6.0,
+      "pose": "ville-nuit",
+      "description": "Non mesuré : la caméra vient d'arriver, le décor se charge."
+    },
+    {
+      "id": "ville-nuit",
+      "shot": "ville-nuit",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 12.0,
+      "pose": "ville-nuit",
+      "description": "Mesuré : vue fixe, caméra et horloge figées."
+    }
+  ]
+}

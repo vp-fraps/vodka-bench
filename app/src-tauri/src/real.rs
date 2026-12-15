@@ -20,6 +20,8 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const DEFAULT_PRESET: &str = "portwatch";
 pub const GAME_EXE: &str = "game_scarlett_master.exe";
 pub const SCENARIO: &str = "standard";
+/// vodka-bench v2: the scenario a launch runs, when not the standard one (set by `launch --scenario`).
+pub const SCENARIO_ENV: &str = "VODKA_BENCH_SCENARIO";
 
 /// Test seams (never set by the app or the CLI): the end-to-end tests run bench-win's `fake_game`
 /// in place of the port executable, with test definitions and gates.
@@ -209,7 +211,11 @@ impl RealService {
     }
 
     pub fn scenario_id(&self) -> String {
-        self.opts.scenario.clone().unwrap_or_else(|| SCENARIO.into())
+        // vodka-bench v2: `launch --scenario <id>` (or VODKA_BENCH_SCENARIO) picks another path,
+        // e.g. "vodka-lieux" (paths/vodka-lieux.json); the standard one stays the default
+        self.opts.scenario.clone()
+            .or_else(|| std::env::var(SCENARIO_ENV).ok().map(|s| s.trim().to_string()).filter(|s| !s.is_empty()))
+            .unwrap_or_else(|| SCENARIO.into())
     }
 
     /// vodka-bench: `<data folder>\resultats` (`VODKA_BENCH_DATA` or `%LOCALAPPDATA%\vodka-bench\donnees.json`,

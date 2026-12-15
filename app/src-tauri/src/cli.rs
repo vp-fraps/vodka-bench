@@ -289,6 +289,10 @@ pub struct LaunchArgs {
     /// Start the run (otherwise only the plan is printed)
     #[arg(long)]
     pub run: bool,
+    /// vodka-bench v2: the scenario to run (scenarios/<id>.toml and its path), e.g. vodka-lieux;
+    /// default: standard
+    #[arg(long, value_name = "ID")]
+    pub scenario: Option<String>,
     /// Developer: the title-press probe (on a key-file port: the title's memory read at rest and
     /// while A is held through the key file, before Bench's first press; reads only; record in
     /// title-press-probe.json). Same as GTAVI_BENCH_PROBE_TITLE_PRESS=1
@@ -620,6 +624,10 @@ fn launch(svc: &dyn Service, a: LaunchArgs, out: &mut dyn Write) -> Result<i32, 
     if a.probe_title_press {
         // read by the runner (and the plan) of this process
         std::env::set_var(bench_win::pressprobe::PROBE_ENV, "1");
+    }
+    if let Some(sc) = a.scenario.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+        // read by RealService::scenario_id (the plan and the runner of this process)
+        std::env::set_var(crate::real::SCENARIO_ENV, sc);
     }
     let cfg = svc.load_config().unwrap_or_default();
     let layer = a.layer.unwrap_or(cfg.layer_path);

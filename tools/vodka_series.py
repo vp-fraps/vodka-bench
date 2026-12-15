@@ -393,6 +393,9 @@ def run_pass(S: dict, cfg: dict, env: dict[str, str], out_root: Path, label: str
     argv.append("--warm-then-run" if S.get("warmup", "warm-then-run") == "warm-then-run" else "--no-warmup")
     if S.get("short", True):
         argv.append("--short")
+    # vodka-bench v2: another scenario and its path ("scenario": "vodka-lieux"); default: standard
+    if S.get("scenario"):
+        argv += ["--scenario", str(S["scenario"])]
     # the static shots' stills at the game's output size (data/stills-full/, JPEG 0.95 4:4:4, about
     # 1 MB each): the picture comparison sees an upscaler's blur ("full_stills": false: off)
     if S.get("full_stills", True):
@@ -666,9 +669,13 @@ def sheet_for(out_root: Path, config: str, results: dict) -> tuple[Path | None, 
     return out_root / "planches" / f"{config}.jpg", config
 
 
+# vodka-bench v2: the path of the series' scenario (set by main from "scenario"; its path has the same id)
+PATH_ID = "standard"
+
+
 def static_shots() -> set[str]:
     try:
-        d = json.loads((REPO / "paths" / "standard.json").read_text(encoding="utf-8"))
+        d = json.loads((REPO / "paths" / f"{PATH_ID}.json").read_text(encoding="utf-8"))
         return {x["id"] for x in d["shots"] if x.get("camera") == "static"}
     except Exception:
         return {"house-yard-wide", "swamp-village-wide"}
@@ -678,7 +685,7 @@ def clean_shots() -> set[str]:
     """Shots whose stills compare: a static camera and no traffic (paths/standard.json). The moving
     and streaming shots, and those with traffic, change from pass to pass whatever the settings."""
     try:
-        d = json.loads((REPO / "paths" / "standard.json").read_text(encoding="utf-8"))
+        d = json.loads((REPO / "paths" / f"{PATH_ID}.json").read_text(encoding="utf-8"))
         return {x["id"] for x in d["shots"] if x.get("camera") == "static" and not x.get("dynamic_content")}
     except Exception:
         return {"house-yard-wide", "swamp-aerial", "swamp-village-wide"}
@@ -802,6 +809,8 @@ def main(argv: list[str]) -> int:
         return 0
     spec_path = Path(argv[0])
     S = json.loads(spec_path.read_text(encoding="utf-8"))
+    global PATH_ID
+    PATH_ID = str(S.get("scenario") or "standard")
     dry = "--dry-run" in argv
     offline = dry or "--recalcul" in argv or "--rapport" in argv or "--resume-paused" in argv
     series_root, bench_out, why = resolve_folders(S, interactive=not offline)

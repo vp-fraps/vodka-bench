@@ -1,0 +1,60 @@
+# vodka-bench v2 (15/12/2026) : copie de standard.toml, autre parcours (tools/vodka_lieux.py).
+# The benchmark: one scenario, 10 shots, each testing something different (16 s measured each, three streaming runs
+# on their own timing; 1 indoor, 9 outdoor; day, dusk, night, then dawn: the far swamp shots last), fixed length (paths/standard.json: 253 s, 4 min 13 s, from the start of the first shot to
+# the end of the last). Loading into the world and an optional shader warm-up pass
+# come before that timeline and are reported separately.
+schema = "gtavi-bench/scenario/1.0.0"
+id = "vodka-lieux"
+version = "0.5.0"
+title = "vodka-bench v2 : lieux du trainer et vues de près, 13 plans, 288 s"
+area = "mixed"
+status = "ready"             # ready | partial (unscouted shots run their slot and are flagged) | unscouted (refused)
+save = "benchmark-save-v1.0" # frozen save, copied from [saves] root/<name> into every run (bundled: this one, the
+                             # original renamed "GTAVI-Bench save v1.0"; and "first", the original)
+path = "vodka-lieux"            # paths/<id>.json
+preset = "series-x-default"  # default; --preset overrides it
+
+[navigation]                 # from launch to the world, through the layer's key file (no focus, no desktop input)
+status = "unverified"        # calibrated by earlier in-house runs (with a save the boot reaches the world by itself
+                             # after one A at the start); not yet run by this harness
+boot_press = ["a"]           # pad names: the title screen's press
+boot_press_after_s = 3.0     # only for a layer with no draw counts: one press this long after its first frame
+title_draws_min = 9          # the title: draws' 1 s median at least this (landing11 val2/val3: title frames
+                             # cycle 11/22/0, median 11; boot screens 0-2; loading after the press 4/8, median 4)
+title_peak_min = 20          # ... or a 1 s maximum at least this (title 22, loading 8) ...
+title_peak_median_min = 6    # ... with a median at least this
+title_settle_s = 3           # ... held this long before the press (a press during the boot screens is lost)
+title_draws_window_s = 1.0   # draws judged by their median and maximum over this window
+title_change_frac = 0.25     # the title is left when the test above fails, or the median moves off the
+                             # title's level by > 25 % (and >= 3 draws) ...
+title_change_min_draws = 3
+title_change_s = 0.5         # ... for this long
+title_retry_s = 10           # press again when the title has not been left this long after a press
+title_max_presses = 3
+title_timeout_s = 240        # no title this long after the first frame: the run ends (TITLE_NOT_REACHED)
+world_draws_min = 1000       # a frame with at least this many draws is a 3D scene
+world_draws_window_s = 1.0   # per-frame logs: draws judged by their 1 s median (single low-draw frames in the world)
+world_stable_s = 15          # ... for this long without a break: the world is up
+ready_quiet_s = 5            # then ready when, over this long: no pipelines being made, frame time stable
+ready_frame_time_tolerance = 0.15   # median frame time within 15 % of the median of the window before
+ready_compile_quiet_s = 10   # ... and no pipeline made for this long (two 5 s stats lines in a row at 0): a cold
+                             # layer draws thousands a frame behind its loading screen while it makes pipelines
+                             # (defect 30, longroad)
+ready_max_frame_ms = 1000    # ... and no frame (or 5 s stats-line average) over 1 s in the last ready_settle_s:
+ready_settle_s = 30          # a cold cache gave 7-14 s frames, two ~200 ms lines, ready, then a 10 s frame in shot 1
+                             # (defect 30, HITMAN-V7)
+no_detection_wait_s = 240    # layers with no frame log or stats line: start the path this long after the window
+
+[timeouts]
+window_s = 240               # launch to the game's window
+world_entry_s = 600          # launch to world entry (first-start shader work can be long)
+ready_s = 360                # world entry to ready (quiet); a start.now file in the run folder starts at once
+close_graceful_s = 90        # close request to process exit before a forced stop
+
+[gates]                      # preflight: a run is refused only when another port process is running
+                             # (or the game exe is not the configured build); free memory is recorded, never a refusal
+no_other_layer_process = true
+
+[recording]
+video = true
+video_fps = 10
