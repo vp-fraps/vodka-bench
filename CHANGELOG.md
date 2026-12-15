@@ -4,6 +4,24 @@ All notable changes to GTAVI-Bench. The format follows [Keep a Changelog](https:
 and versions follow [Semantic Versioning](https://semver.org/). The version is set in one place:
 `[workspace.package] version` in `Cargo.toml`.
 
+## vodka-bench v2 - 2026-12-15
+
+Détail : [docs/vodka-bench-v2.md](docs/vodka-bench-v2.md). Vérifié en jeu le 15/12 sur une GTX 1080 Ti :
+le parcours complet (26 vues, 26 min 12 s par passage) ; les segments « game » et la météo forcée par un
+seul essai, et sans gouttes de pluie visibles.
+
+- **Parcours complet `vodka-complet`** (599 s) : les 10 vues du parcours standard, 13 lieux et 3 caméras qui
+  filent ; parcours `vodka-lieux`, `vodka-reperage` et d'essai (météo, pluie, voiture, banc). Fabriqués par
+  `tools/vodka_lieux.py` ; un lieu s'enregistre depuis le jeu par `tools/vodka_lieu.py`. `--scenario <id>`
+  dans `launch`. Longueur d'un parcours jusqu'à 900 s (300 s avant).
+- **Segments « game »** (caméra rendue au jeu, appuis de manette joués par l'émulateur) et **météo par plan**
+  (`"meteo"`) : ils demandent des options qui n'existent que dans le fork GTX 1080 Ti.
+- **Séries** : rapport vue par vue contre la moyenne base + témoin (mini et maxi, à-coups des caméras qui
+  bougent, `vues.csv`) ; `"scenario"`, `"settings_from"` et `"settings_set"` par configuration,
+  `"fin_avant"` ; `vodka-relief.exe` et `vodka-banc.exe` comptent comme jeu en cours.
+- **Outil `tools/memoire_ombres.py`** : chercher en mémoire les réglages des cascades d'ombre du soleil.
+- Profil `vodka` : reconnaît aussi `vodka-banc.exe`.
+
 ## vodka-bench (dérivé de GTAVI-Bench 1.0.27) - 2026-12-14
 
 Dérivé privé de GTAVI-Bench 1.0.27 (Kiloutre et les auteurs de GTAVI-Bench, GPL-3.0-or-later),

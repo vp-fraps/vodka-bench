@@ -1,7 +1,9 @@
 # vodka-bench v2 : toutes les vues, lieux, caméra du jeu, météo (état du 15/12/2026, jour)
 
-Branche `v2/lieux`. Émulateur : branche `gtx1080ti/banc` du fork (partie de `gtx1080ti/relief`), exe
-`vodka-banc.exe` à côté de l'exe d'essai.
+Branche `v2/lieux`, fusionnée dans `master` le 15/12. Émulateur : branche `gtx1080ti/banc` du fork (partie de
+`gtx1080ti/relief`), exe `vodka-banc.exe` à côté de l'exe d'essai ; depuis le 15/12, les options du banc sont dans
+`main` du fork (`vp-fraps/pascalvodka-gtx1080ti`), coupées par défaut. Elles n'existent ni dans PascalVodka ni dans
+VODKA : le parcours complet tourne sans elles (invites possibles sur les captures, météo de la sauvegarde).
 
 ## 1. Le parcours complet : toutes les vues dans chaque passage
 

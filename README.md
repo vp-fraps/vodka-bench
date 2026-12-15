@@ -1,6 +1,6 @@
 # vodka-bench
 
-**vodka-bench** est un dérivé privé de **GTAVI-Bench 1.0.27** (Kiloutre et les auteurs de
+**vodka-bench** est un dérivé (fork) de **GTAVI-Bench 1.0.27** (Kiloutre et les auteurs de
 GTAVI-Bench, GPL-3.0-or-later : tout le mérite du banc lui-même leur revient), adapté au fork
 PascalVodka pour GTX 1080 Ti. Licence inchangée : GPL-3.0-or-later (`LICENSE`). Avis de
 modification : `NOTICE` et `CHANGELOG.md` (section vodka-bench). Le code garde ses noms internes
@@ -33,6 +33,8 @@ Ce qu'il ajoute :
   joueur (`<port>\data\<titre>\settings.ini`) dans le dossier de données du passage avant le lancement ;
   l'original n'est que lu. Les variables (préréglage, base, configuration) passent avant lui.
 - **Séries pour une IA** et **rapport HTML** : `tools/vodka_series.py` et `tools/vodka_rapport.py` (ci-dessous).
+- **v2 : le parcours complet** `vodka-complet` (26 vues, environ 26 min par passage), des lieux enregistrés
+  depuis le jeu et un **rapport vue par vue** (ci-dessous, et [docs/vodka-bench-v2.md](docs/vodka-bench-v2.md)).
 
 ## Dossier des données
 
@@ -125,10 +127,49 @@ le lanceur GTAVI-Bench ou relancer.
 
 Catalogue des réglages : [docs/reglages-a-essayer.md](docs/reglages-a-essayer.md).
 
+### v2 : toutes les vues dans chaque série (15/12/2026)
+
+Le détail : [docs/vodka-bench-v2.md](docs/vodka-bench-v2.md).
+
+- **Le parcours complet** : `"scenario": "vodka-complet"` et `"short": false` dans la série. 26 vues, 599 s de
+  parcours : les 10 vues du parcours standard (inchangées), 13 lieux (dessous de la maison, aéroport, route, lac,
+  rive du lac, forêt, sol de la forêt, montagne, mer, boîte dehors et dedans, ville à midi et à 23 h) et 3 caméras
+  qui filent (forêt, lac, côte), mesurées à part comme des tests de chargement. **26 min 12 s par passage**,
+  mesurées le 15/12 sur une GTX 1080 Ti (rendu 0,9 ; chargement, parcours de chauffe et parcours mesuré compris) :
+  une série de 5 configurations à 3 passages, plus la chauffe (16 passages), dure environ 7 h. Un passage pèse
+  environ 75 Mo dans `resultats\`.
+- **Les règles d'une série** : toutes les vues, jamais `--short` (4 vues ne permettent pas de conclure : un réglage
+  peut gagner dans un intérieur et rien ailleurs) ; au moins 3 passages par configuration, une chauffe et un
+  témoin. Pour tenir le temps, on enlève des configurations, jamais des vues ni des passages.
+- **Le rapport vue par vue** (section « Vue par vue » de `rapport.html`, aussi `vues.csv`) : pour chaque vue, la
+  référence est la moyenne de tous les passages réglés comme la base (base et témoin), avec leur mini et leur
+  maxi ; chaque configuration y a son écart et le mini et le maxi de ses propres passages (vert : tous au-dessus ;
+  rouge : tous au-dessous ; gris : dans le bruit sur cette vue). Pour les caméras qui bougent : à-coups et 1 % bas.
+- **Lire les résultats** : pour un réglage seul, seul un écart de plus de 3 % et au-delà du bruit compte (le même
+  réglage mesuré deux fois varie jusqu'à environ 2,5 % sur un passage ; dans la cuisine, la base et le témoin
+  allaient de 21,1 à 24,1 img/s). Mais **les petits coûts s'additionnent** : une perte de 1 % reste une perte, à
+  compter dans le total, et des réglages gratuits un par un se mesurent aussi **ensemble** (une configuration
+  « tout ensemble »). Ne dire « rien à gagner » qu'après avoir regardé chaque vue.
+- **Réglages du jeu par configuration** : `"settings_set": {"clé": "valeur"}`, sur le fichier du joueur
+  (`settings_from`) tel qu'il est le soir même. `"fin_avant": "09:00"` : aucun passage ne commence s'il ne finit
+  pas à l'heure (`"minutes_par_passage"` tant qu'aucun passage n'est fait).
+- **Options d'émulateur facultatives, qui n'existent que dans le fork GTX 1080 Ti**
+  ([vp-fraps/pascalvodka-gtx1080ti](https://github.com/vp-fraps/pascalvodka-gtx1080ti)), ni dans PascalVodka ni
+  dans VODKA :
+  - `LARP_HIDE_INTERFACE=1` (dans `"base_env"`) : l'interface du jeu n'est pas montrée, donc plus d'invites
+    (« Y UTILISER ») sur les captures. Elles viennent de la sauvegarde du banc, qui laisse le personnage dans la
+    maison, près d'objets utilisables ;
+  - `LARP_WEATHER_FORCE` / `LARP_WEATHER_FORCE_FILE` : une météo forcée, par `"meteo": <numéro>` sur un plan d'un
+    parcours (la série écrit le fichier) ;
+  - `LARP_INPUT_SCRIPT` avec repère : les appuis de manette des segments `"game"` (caméra rendue au jeu).
+
+  Le parcours complet n'en a pas besoin : sans elles, il tourne de même, mais les invites peuvent rester sur les
+  captures, et la météo est celle de la sauvegarde.
+
 ### Durées et limites connues (14/12/2026)
 
-- Un passage court (`--short`, 4 plans, avec préchauffage dans le même processus) dure environ
-  9 minutes, du lancement à la fermeture du jeu. En 2 h 30 : une quinzaine de passages, par exemple
+- Un passage court (`--short`, 4 plans, avec préchauffage dans le même processus ; abandonné depuis la
+  v2, voir plus haut) dure environ 9 minutes, du lancement à la fermeture du jeu. En 2 h 30 : une quinzaine de passages, par exemple
   base + 3 configurations, deux tours (8 passages) et une chauffe.
 - Pendant un passage, la carte monte à 84-86 °C et sa fréquence varie de 1 340 à 1 800 MHz : d'où
   l'alternance et le relevé de température par passage et par plan (`gpu`, `gpu_sampled`).

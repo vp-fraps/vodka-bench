@@ -5,19 +5,23 @@
  "preset": "gtx1080ti-series-s-fsr",
  "base_from": "C:\\PascalVodka\\gtx1080ti\\Run-Pascal.cmd",
  "settings_from": "C:\\PascalVodka\\data\\7952987A\\settings.ini",
+ "scenario": "vodka-complet",
+ "base_env": {"LARP_HIDE_INTERFACE": "1"},
  "base": "base",
  "configs": [
   {"name": "base", "env": {}},
   {"name": "echelle-080", "titre": "Taille de rendu FSR 0.8", "env": {"LARP_UPSCALER_SCALE": "0.8"}},
   {"name": "detail-80", "titre": "Distance de détail 80 %", "env": {"LARP_DRAW_SCALE": "80%"}},
+  {"name": "tout-ensemble", "titre": "Les deux ensemble", "env": {"LARP_UPSCALER_SCALE": "0.8", "LARP_DRAW_SCALE": "80%"}},
   {"name": "temoin", "titre": "Témoin (= base)", "env": {}}
  ],
- "repeats": 2,
+ "repeats": 3,
  "warmup_pass": true,
- "short": true,
+ "short": false,
  "full_stills": true,
  "quiet": true,
  "retries": 1,
- "pass_timeout_s": 2400,
+ "pass_timeout_s": 3600,
+ "minutes_par_passage": 27,
  "wait_for_game_s": 1800
 }
