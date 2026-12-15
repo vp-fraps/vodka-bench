@@ -206,6 +206,30 @@ def resolve_folders(S: dict, interactive: bool) -> tuple[Path | None, Path | Non
     return Path(out), Path(bench), ""
 
 
+def settings_with(src: Path, changes: dict[str, str], dst: Path) -> Path:
+    """vodka-bench v2: a copy of the game settings file `src` with `changes` (key -> value) made: a key
+    already in the file is changed where it is (whatever its section), the others are added at the end
+    of the file's first section (the port reads a key by its name, whatever the section). Written to
+    `dst` at each pass, so a configuration follows the player's file as it is that night."""
+    lines = src.read_text(encoding="utf-8", errors="replace").splitlines()
+    left = dict(changes)
+    out = []
+    for line in lines:
+        t = line.strip()
+        if "=" in t and not t.startswith((";", "#", "[")):
+            k = t.split("=", 1)[0].strip()
+            if k in left:
+                line = f"{k} = {left.pop(k)}"
+        out.append(line)
+    if left:
+        first = next((i for i, l in enumerate(out) if l.strip().startswith("[")), len(out))
+        add = ["; vodka-bench : reglages de la configuration, absents du fichier du joueur"] + [f"{k} = {v}" for k, v in left.items()]
+        out[first:first] = add + [""]
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    dst.write_text("\n".join(out) + "\n", encoding="ascii", errors="replace")
+    return dst
+
+
 def read_settings_ini(path: Path) -> dict[str, str]:
     """The lines of a port settings.ini that set something (key = value, not default), by section."""
     out, section = {}, ""
@@ -363,7 +387,7 @@ def gpu_now():
 
 # ------------------------------------------------------------------ one pass
 
-GAME_NAMES = {"vodka.exe", "vodka-relief.exe", "larp.exe", "game_scarlett_master.exe"}
+GAME_NAMES = {"vodka.exe", "vodka-relief.exe", "vodka-banc.exe", "larp.exe", "game_scarlett_master.exe"}
 
 
 def game_running() -> list[str]:
@@ -403,6 +427,10 @@ def run_pass(S: dict, cfg: dict, env: dict[str, str], out_root: Path, label: str
     # the player's own game settings (F10, settings.ini), copied into the run's data folder
     # a configuration may bring its own settings file ("settings_from" in the configuration wins)
     settings = cfg.get("settings_from") or S.get("settings_from")
+    # vodka-bench v2: "settings_set" (key -> value), the configuration's game settings on top of that file
+    if settings and cfg.get("settings_set"):
+        settings = str(settings_with(Path(settings), {k: str(v) for k, v in cfg["settings_set"].items()},
+                                     out_root / "reglages" / f"{cfg['name']}.ini"))
     if settings:
         argv += ["--settings-from", str(settings)]
     for k, v in env.items():
@@ -879,6 +907,17 @@ def main(argv: list[str]) -> int:
     series = {"name": name, "started": dt.datetime.now().isoformat(timespec="seconds"), "spec": S, "base_env": base_env,
               "settings_from": settings, "order": [c["name"] + (" (chauffe)" if c.get("_warmup") else "") for c in order]}
     reference_run = S.get("reference_run")
+    # vodka-bench v2: "fin_avant": "09:00" : no pass starts that would not end by then (the player takes
+    # the PC back); its length is the mean of the passes run so far, else "minutes_par_passage"
+    deadline = None
+    if S.get("fin_avant"):
+        h, m = (int(x) for x in str(S["fin_avant"]).split(":"))
+        start = dt.datetime.now()
+        deadline = start.replace(hour=h, minute=m, second=0, microsecond=0)
+        if deadline <= start:
+            deadline += dt.timedelta(days=1)
+        series["fin_avant"] = deadline.isoformat(timespec="minutes")
+    pass_secs: list[float] = []
     try:
         if not wait_for_free_pc(float(S.get("wait_for_game_s", 1800))):
             series["stopped"] = "the game was running"
@@ -890,6 +929,12 @@ def main(argv: list[str]) -> int:
         series["still_running"] = sorted({base_name(n) for n, _ in tasklist()})
         for i, c in enumerate(order):
             label = f"{i:02d}-{c['name']}" + ("-chauffe" if c.get("_warmup") else "")
+            if deadline:
+                est = statistics.mean(pass_secs) if pass_secs else 60.0 * float(S.get("minutes_par_passage", 7))
+                if dt.datetime.now() + dt.timedelta(seconds=est) > deadline:
+                    log(f"stopped before pass {label}: a pass of about {est / 60:.0f} min would end after {deadline:%H:%M} (fin_avant)")
+                    series["stopped"] = f"fin_avant {deadline:%H:%M}: {len(order) - i} passes not run"
+                    break
             if not wait_for_free_pc(float(S.get("wait_for_game_s", 1800))):
                 series["stopped"] = "the game was running"
                 break
@@ -917,6 +962,8 @@ def main(argv: list[str]) -> int:
                 log(f"pass {label} (attempt {attempt + 1}): {env_of(c)}")
                 rec = run_pass(S, c, env_of(c), out_root, label)
                 rec["attempt"] = attempt + 1
+                if rec.get("seconds"):
+                    pass_secs.append(float(rec["seconds"]))
                 log(f"  -> exit {rec['exit_code']}, valid {rec.get('valid')}, {rec.get('frames', {}).get('fps_mean')} fps (per frame), "
                     f"{rec.get('hitch_lines')} frame lines, GPU {rec.get('gpu_whole_pass', {}).get('temp_c_max')} C")
                 if rec.get("valid") or rec.get("run_folder") and rec.get("frames", {}).get("frames"):

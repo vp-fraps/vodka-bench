@@ -41,12 +41,33 @@ SHOT_NAMES = {
     "city-night-aerial": "Centre de nuit vu d'en haut (fixe)",
     "swamp-aerial": "Marais vu d'en haut (fixe)",
     "swamp-village-wide": "Marais, vue large fixe",
+    # vodka-bench v2 : les lieux (paths/vodka-lieux.json, vodka-complet.json)
+    "maison-pres": "Dessous de la maison, de près",
+    "aeroport": "Aéroport",
+    "route": "Route (lieu du trainer)",
+    "lac": "Lac",
+    "lac-rive-pres": "Rive du lac, de près",
+    "lac-survol": "Survol du lac (caméra qui file)",
+    "foret": "Forêt",
+    "foret-sol-pres": "Sol de la forêt, de près",
+    "foret-traversee": "Traversée de la forêt (caméra qui file)",
+    "montagne": "Montagne",
+    "mer": "Mer",
+    "cote-survol": "Survol de la côte (caméra qui file)",
+    "boite": "Boîte de nuit, dehors",
+    "boite-dedans": "Boîte de nuit, dedans",
+    "ville": "Ville de jour",
+    "ville-nuit": "Ville de nuit",
 }
 SHORT_NAMES = {
     "kitchen-dolly": "Cuisine", "house-yard-wide": "Cour", "busy-road-overhead": "Route d'en haut",
     "busy-road-streaming": "Route", "flyover-m1-m10": "Survol", "city-road-streaming": "Rue en ville",
     "city-centre-intersection": "Carrefour", "city-night-aerial": "Centre de nuit", "swamp-aerial": "Marais d'en haut",
     "swamp-village-wide": "Marais",
+    "maison-pres": "Maison de près", "aeroport": "Aéroport", "route": "Route (lieu)", "lac": "Lac", "lac-rive-pres": "Rive",
+    "lac-survol": "Survol du lac", "foret": "Forêt", "foret-sol-pres": "Sol de forêt", "foret-traversee": "Traversée forêt",
+    "montagne": "Montagne", "mer": "Mer", "cote-survol": "Survol côte", "boite": "Boîte", "boite-dedans": "Boîte dedans",
+    "ville": "Ville", "ville-nuit": "Ville de nuit",
 }
 THRESHOLD_PCT = 3.0   # README: only gaps over 3 % on two passes or more are believed
 
@@ -88,12 +109,15 @@ def doc_effects(repo: Path) -> dict[str, str]:
     return out
 
 
-def shot_meta(repo: Path) -> dict[str, dict]:
-    try:
-        d = json.loads((repo / "paths" / "standard.json").read_text(encoding="utf-8"))
-        return {x["id"]: x for x in d["shots"]}
-    except Exception:
-        return {}
+def shot_meta(repo: Path, path_id: str = "standard") -> dict[str, dict]:
+    """The shots of the series' path (paths/<scenario>.json; the standard one by default)."""
+    for pid in (path_id, "standard"):
+        try:
+            d = json.loads((repo / "paths" / f"{pid}.json").read_text(encoding="utf-8"))
+            return {x["id"]: x for x in d["shots"]}
+        except Exception:
+            continue
+    return {}
 
 
 def load(out_root: Path) -> tuple[dict, dict[str, list[dict]]]:
@@ -335,6 +359,119 @@ document.addEventListener("keydown", (e) => {
 """
 
 
+def shot_stat(passes: list[dict], key: str) -> dict[str, list[float]]:
+    """Per shot, `frames[key]` of each valid pass."""
+    out: dict[str, list[float]] = {}
+    for p in passes:
+        if not p.get("valid"):
+            continue
+        for s in p.get("shots", []):
+            v = (s.get("frames") or {}).get(key)
+            if v is not None:
+                out.setdefault(s["shot"], []).append(v)
+    return out
+
+
+def group_fps(passes: list[dict], shots: list[str]) -> list[float]:
+    """Each valid pass's mean of the per-shot img/s over `shots` (the passes that have them all)."""
+    out = []
+    for p in passes:
+        if not p.get("valid"):
+            continue
+        f = shot_fps(p)
+        if shots and all(s in f for s in shots):
+            out.append(statistics.mean(f[s] for s in shots))
+    return out
+
+
+def gap_cell(ref: list[float], cand: list[float]) -> str:
+    """A cell of the per-view table: the gap of the candidate's mean to the reference mean, and the
+    candidate's passes (min-max); green above every reference pass, red below every one."""
+    if not ref or not cand:
+        return "<td class='rien'>—</td>"
+    mr, mc = statistics.mean(ref), statistics.mean(cand)
+    d = 100 * (mc - mr) / mr
+    cls = "plus" if min(cand) > max(ref) else "moins" if max(cand) < min(ref) else "rien"
+    rng = f"{fr(min(cand))}–{fr(max(cand))}" if len(cand) > 1 else fr(cand[0])
+    return f"<td class='{cls}' title='{esc(' / '.join(fr(x, 2) for x in cand))} img/s'>{pct(d)}<br><small>{rng}</small></td>"
+
+
+def views_section(rows: list[dict], shots: list[str], pooled: list[dict], meta: dict, controls: list[str]) -> list[str]:
+    """Section « Vue par vue » : every configuration against the mean of the base and control passes, view by
+    view, with the min and max of the passes (15/12/2026 : in the kitchen, the base and the control, same settings,
+    went from 21.1 to 24.1 img/s : only a view-by-view comparison against several reference passes is honest)."""
+    H: list[str] = []
+    a = H.append
+    cols = [r for r in rows if not r["base"]]
+    ref = per_shot(pooled)
+    n_ref = len([p for p in pooled if p.get("valid")])
+    who = "la base et le témoin" if controls else "la base"
+    fixed = [s for s in shots if (meta.get(s) or {}).get("camera", "static") == "static"]
+    moving = [s for s in shots if s not in fixed]
+    a("<h2>Vue par vue : chaque réglage contre la base</h2>")
+    a(f"<p>La référence de chaque vue est la moyenne de tous les passages réglés comme la base ({who}, {n_ref} passages), "
+      "avec leur mini et leur maxi. Chaque case donne l'écart de la configuration à cette moyenne, et en dessous le mini et "
+      "le maxi de ses propres passages (img/s). <span class='plus'>Vert</span> : tous ses passages au-dessus de tous ceux de la "
+      "référence ; <span class='moins'>rouge</span> : tous au-dessous ; gris : dans la fourchette de la référence, donc pas "
+      "distinguable du bruit sur cette vue. Le survol d'une case donne chaque passage.</p>")
+    head = "".join(f"<th>{esc(r['title'])}</th>" for r in cols)
+    for titre, group, note in (
+            ("Vues fixes", fixed, "caméra et horloge figées : ce que coûte un réglage dans cette situation"),
+            ("Caméras qui bougent", moving, "travelling, routes et survols : des tests de chargement du décor, qui varient plus d'un passage à l'autre")):
+        if not group:
+            continue
+        a(f"<h3>{esc(titre)} ({len(group)}) : {esc(note)}</h3>")
+        a(f"<table><tr><th>Vue</th><th>Référence<br>img/s (mini–maxi)</th>{head}</tr>")
+        for s in group:
+            b = ref.get(s) or []
+            spread = f"<br><small>écart entre passages {fr(100 * (max(b) - min(b)) / statistics.mean(b))} %</small>" if len(b) > 1 else ""
+            a(f"<tr><td>{esc(SHOT_NAMES.get(s) or (meta.get(s) or {}).get('title') or s)}</td>"
+              + (f"<td>{fr(statistics.mean(b))} ({fr(min(b))}–{fr(max(b))}){spread}</td>" if b else "<td>—</td>")
+              + "".join(gap_cell(b, per_shot(r["passes"]).get(s) or []) for r in cols) + "</tr>")
+        gr = group_fps(pooled, group)
+        a(f"<tr><td><b>Ces {len(group)} vues ensemble</b></td>"
+          + (f"<td><b>{fr(statistics.mean(gr))}</b> ({fr(min(gr))}–{fr(max(gr))})</td>" if gr else "<td>—</td>")
+          + "".join(gap_cell(gr, group_fps(r["passes"], group)) for r in cols) + "</tr></table>")
+    if moving:
+        # the moving views are streaming tests: their hitches, view by view
+        # at 15-25 img/s nearly every frame takes over 50 ms: an à-coup is a frame over twice the shot's median
+        hr, lr = shot_stat(pooled, "stutters_over_2x_median"), shot_stat(pooled, "low_1pct_fps")
+        a("<h3>Caméras qui bougent : à-coups</h3>")
+        a("<p>À-coups : images de plus de deux fois l'image médiane de la vue, par passage (moyenne de ses passages) ; et "
+          "« 1 % bas » : img/s des 1 % d'images les plus lentes. Une caméra qui file charge le décor : un réglage qui charge "
+          "plus lourd s'y voit d'abord ici.</p>")
+        a(f"<table><tr><th>Vue</th><th>Référence<br>à-coups ; 1 % bas</th>{head}</tr>")
+        for s in moving:
+            def cell(passes):
+                h, l = shot_stat(passes, "stutters_over_2x_median").get(s), shot_stat(passes, "low_1pct_fps").get(s)
+                return (f"{fr(statistics.mean(h))} ; {fr(statistics.mean(l))}" if h and l else "—")
+            a(f"<tr><td>{esc(SHOT_NAMES.get(s) or (meta.get(s) or {}).get('title') or s)}</td><td>"
+              + (f"{fr(statistics.mean(hr[s]))} ; {fr(statistics.mean(lr[s]))}" if hr.get(s) and lr.get(s) else "—")
+              + "</td>" + "".join(f"<td>{cell(r['passes'])}</td>" for r in cols) + "</tr>")
+        a("</table>")
+    return H
+
+
+def write_views_csv(out_root: Path, passes: dict[str, list[dict]], meta: dict) -> Path:
+    """vues.csv : one line per pass and view (to filter later in a spreadsheet)."""
+    import csv
+    f = out_root / "vues.csv"
+    with open(f, "w", newline="", encoding="utf-8-sig") as fh:
+        w = csv.writer(fh, delimiter=";")
+        w.writerow(["configuration", "passage", "valide", "vue", "nom", "camera", "img_s_moyenne", "img_s_1pct_bas",
+                    "ms_p99", "a_coups_2x_mediane", "images_plus_100ms", "objets_dessines"])
+        for name, ps in passes.items():
+            for p in ps:
+                for s in p.get("shots", []):
+                    fm = s.get("frames") or {}
+                    w.writerow([name, p.get("_label"), p.get("valid"), s["shot"], SHOT_NAMES.get(s["shot"], s["shot"]),
+                                (meta.get(s["shot"]) or {}).get("camera", ""),
+                                *(str(fm.get(k, "")).replace(".", ",") for k in ("fps_mean", "low_1pct_fps", "ms_p99",
+                                                                               "stutters_over_2x_median", "hitches_over_100ms")),
+                                s.get("draws_per_frame", "")])
+    return f
+
+
 def write_report(out_root: Path, repo: Path) -> Path:
     series, passes = load(out_root)
     spec = series.get("spec") or {}
@@ -342,11 +479,13 @@ def write_report(out_root: Path, repo: Path) -> Path:
     configs = list(spec.get("configs") or [])
     if not any(c["name"] == base_name for c in configs):
         configs = [{"name": base_name, "env": {}}] + configs
-    controls = [c["name"] for c in configs if c["name"] != base_name and not c.get("env")]
+    # a control (témoin): set as the base, no switch and no game settings of its own
+    controls = [c["name"] for c in configs if c["name"] != base_name and not c.get("env")
+                and not c.get("settings_from") and not c.get("settings_set")]
     base_only = passes.get(base_name, [])
     pooled = base_only + [p for n in controls for p in passes.get(n, [])]
     effects = doc_effects(repo)
-    meta = shot_meta(repo)
+    meta = shot_meta(repo, str(spec.get("scenario") or "standard"))
     ref_run = series.get("reference_run")
     img = out_root / "img"
     img.mkdir(exist_ok=True)
@@ -370,6 +509,8 @@ def write_report(out_root: Path, repo: Path) -> Path:
             "Les réglages de la base" if is_base else "Non décrit dans docs/reglages-a-essayer.md")
         vb = (sconf.get(name) or {}).get("vs_base") or {}
         rows.append({"name": name, "title": c.get("titre") or c.get("title") or name, "env": env, "desc": desc, "word": word, "pct": d,
+                     "settings": ", ".join(f"{k}={v}" for k, v in (c.get("settings_set") or {}).items())
+                                 or (Path(c["settings_from"]).name if c.get("settings_from") else None),
                      "det": det, "passes": ps, "control": is_control, "base": is_base,
                      "ecart": vb.get("ecart_image_base"), "plancher": vb.get("ecart_image_plancher"),
                      "ecart_net": vb.get("ecart_image_au_dela_du_plancher"), "scene": vb.get("empreinte_scene") or {}})
@@ -420,7 +561,8 @@ def write_report(out_root: Path, repo: Path) -> Path:
     a("<table><tr><th>Réglage</th><th>Variable</th><th>Ce qu'il fait</th><th>Résultat</th><th>Écart moyen</th></tr>")
     for r in rows:
         cls = {"Gain réel": "plus", "Petit gain": "petit", "Perte": "moins", "Même vitesse, image différente": "petit"}.get(r["word"], "rien")
-        var = ", ".join(f"{k.removeprefix('LARP_')}={v}" for k, v in r["env"].items()) or "—"
+        var = ", ".join([f"{k.removeprefix('LARP_')}={v}" for k, v in r["env"].items()]
+                        + ([f"F10 : {r['settings']}"] if r.get("settings") else [])) or "—"
         a(f"<tr><td>{esc(r['title'])}</td><td class='g'><code>{esc(var)}</code></td><td class='g'>{esc(r['desc'])}</td>"
           f"<td class='g {cls}'>{esc(r['word'])}</td><td>{'—' if r['base'] else pct(r['pct'])}</td></tr>")
     a("</table>")
@@ -429,6 +571,15 @@ def write_report(out_root: Path, repo: Path) -> Path:
         a(f"<p>Base : {fr(statistics.mean(bf))} images/s en moyenne sur les {len(shots)} plans ({len(bf)} passages). "
           "Écart moyen : images/s de la configuration contre la base, tous plans ensemble. « Gain réel » : plus de "
           f"{fr(THRESHOLD_PCT, 0)} % et au-delà du bruit ; « petit gain » ou « perte » : sous ce seuil mais au-delà de la base sur la plupart des plans.</p>")
+
+    # ---- vodka-bench v2 : every configuration, view by view, against the mean of the base and control passes
+    H += views_section(rows, shots, pooled, meta, controls)
+    try:
+        csv_file = write_views_csv(out_root, passes, meta)
+        a(f"<p class='sous'>Toutes les mesures, passage par passage et vue par vue : <code>{esc(csv_file.name)}</code> "
+          "(à ouvrir dans un tableur, séparateur point-virgule).</p>")
+    except OSError:
+        pass
 
     # ---- 2 and 3. a section per notable setting
     notable = [r for r in rows if not r["base"] and not r["control"] and (r["word"] in ("Gain réel", "Petit gain", "Perte") or r["image_notable"])]
