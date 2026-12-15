@@ -1,0 +1,266 @@
+{
+  "schema": "gtavi-bench/camera-path/1.3.0",
+  "id": "vodka-meteo-pluie",
+  "version": "1.1.0",
+  "status": "scouted",
+  "title": "vodka-bench v2 : essai de la pluie forcée, 6 plans, 122 s",
+  "description": "Essai (15/12/2026) : les types de base pluvieux forcés, dans la rue. Jamais une mesure.",
+  "game_build": "1.0.2.1",
+  "save": "benchmark-save-v1.0",
+  "area": "mixed",
+  "fixed_length_s": 122.0,
+  "clock": {
+    "pin_time_of_day": true,
+    "time_of_day": "12:00",
+    "pin_weather": false,
+    "weather": null,
+    "notes": "Horloge en pause à midi ; un plan avec son heure la pose au début de son réglage. Météo non figée."
+  },
+  "timing": {
+    "world_entry_to_pin_s": 3.0,
+    "settle_s": 0.0,
+    "warmup_s": 0.0,
+    "boundary_rule": "present_time"
+  },
+  "requires": [
+    "camera_pin",
+    "clock_pin",
+    "camera_path_player"
+  ],
+  "shots": [
+    {
+      "id": "pluie-17",
+      "title": "Météo n° 17 : ciel clair (cycle)",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Météo n° 17 : ciel clair (cycle)",
+      "dynamic_content": "traffic",
+      "time_of_day": "12:00",
+      "requires": [
+        "focus"
+      ],
+      "meteo": 17
+    },
+    {
+      "id": "pluie-07",
+      "title": "Météo n° 7 : bruine",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Météo n° 7 : bruine",
+      "dynamic_content": "traffic",
+      "time_of_day": "12:00",
+      "requires": [
+        "focus"
+      ],
+      "meteo": 7
+    },
+    {
+      "id": "pluie-08",
+      "title": "Météo n° 8 : pluie",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Météo n° 8 : pluie",
+      "dynamic_content": "traffic",
+      "time_of_day": "12:00",
+      "requires": [
+        "focus"
+      ],
+      "meteo": 8
+    },
+    {
+      "id": "pluie-10",
+      "title": "Météo n° 10 : orage",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Météo n° 10 : orage",
+      "dynamic_content": "traffic",
+      "time_of_day": "12:00",
+      "requires": [
+        "focus"
+      ],
+      "meteo": 10
+    },
+    {
+      "id": "pluie-11",
+      "title": "Météo n° 11 : ouragan",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Météo n° 11 : ouragan",
+      "dynamic_content": "traffic",
+      "time_of_day": "12:00",
+      "requires": [
+        "focus"
+      ],
+      "meteo": 11
+    },
+    {
+      "id": "pluie-12",
+      "title": "Météo n° 12 : averse",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Météo n° 12 : averse",
+      "dynamic_content": "traffic",
+      "time_of_day": "12:00",
+      "requires": [
+        "focus"
+      ],
+      "meteo": 12
+    }
+  ],
+  "poses": {
+    "ville-pluie": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          4133.212,
+          6876.089,
+          -2.86
+        ],
+        "heading_deg": 349.41,
+        "pitch_deg": 0.0
+      },
+      "source": "vodka-bench v2 : lieu « ville » du trainer (1784.78, 1345.11, 4.04), cap caméra -100.59 deg (jeu), 3.0 m en arrière, 0.7 m plus haut, tangage 0.0 deg"
+    }
+  },
+  "segments": [
+    {
+      "id": "pluie-17-settle",
+      "shot": "pluie-17",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 16.0,
+      "pose": "ville-pluie",
+      "description": "Non mesuré : la caméra vient d'arriver, le décor se charge."
+    },
+    {
+      "id": "pluie-17",
+      "shot": "pluie-17",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 6.0,
+      "pose": "ville-pluie",
+      "description": "Mesuré : vue fixe, caméra et horloge figées."
+    },
+    {
+      "id": "pluie-07-settle",
+      "shot": "pluie-07",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 14.0,
+      "pose": "ville-pluie",
+      "description": "Non mesuré : la caméra vient d'arriver, le décor se charge."
+    },
+    {
+      "id": "pluie-07",
+      "shot": "pluie-07",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 6.0,
+      "pose": "ville-pluie",
+      "description": "Mesuré : vue fixe, caméra et horloge figées."
+    },
+    {
+      "id": "pluie-08-settle",
+      "shot": "pluie-08",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 14.0,
+      "pose": "ville-pluie",
+      "description": "Non mesuré : la caméra vient d'arriver, le décor se charge."
+    },
+    {
+      "id": "pluie-08",
+      "shot": "pluie-08",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 6.0,
+      "pose": "ville-pluie",
+      "description": "Mesuré : vue fixe, caméra et horloge figées."
+    },
+    {
+      "id": "pluie-10-settle",
+      "shot": "pluie-10",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 14.0,
+      "pose": "ville-pluie",
+      "description": "Non mesuré : la caméra vient d'arriver, le décor se charge."
+    },
+    {
+      "id": "pluie-10",
+      "shot": "pluie-10",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 6.0,
+      "pose": "ville-pluie",
+      "description": "Mesuré : vue fixe, caméra et horloge figées."
+    },
+    {
+      "id": "pluie-11-settle",
+      "shot": "pluie-11",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 14.0,
+      "pose": "ville-pluie",
+      "description": "Non mesuré : la caméra vient d'arriver, le décor se charge."
+    },
+    {
+      "id": "pluie-11",
+      "shot": "pluie-11",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 6.0,
+      "pose": "ville-pluie",
+      "description": "Mesuré : vue fixe, caméra et horloge figées."
+    },
+    {
+      "id": "pluie-12-settle",
+      "shot": "pluie-12",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 14.0,
+      "pose": "ville-pluie",
+      "description": "Non mesuré : la caméra vient d'arriver, le décor se charge."
+    },
+    {
+      "id": "pluie-12",
+      "shot": "pluie-12",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 6.0,
+      "pose": "ville-pluie",
+      "description": "Mesuré : vue fixe, caméra et horloge figées."
+    }
+  ]
+}

@@ -4,6 +4,7 @@
     python tools/vodka_lieux.py --complet      (vodka-complet : les 10 vues du parcours standard, puis les lieux)
     python tools/vodka_lieux.py --reperage     (vodka-reperage : vues candidates à juger sur captures, jamais mesuré)
     python tools/vodka_lieux.py --meteo-essai  (vodka-meteo-essai : une météo forcée par plan, pour trouver les numéros)
+    python tools/vodka_lieux.py --meteo-pluie  (vodka-meteo-pluie : les types de base pluvieux, dans la rue)
     python tools/vodka_lieux.py --mes-lieux [lieux.json]   (vodka-mes-lieux : les lieux enregistrés en jeu)
 
 Les parcours sont dans l'exe : recompiler vodka-bench après les avoir fabriqués.
@@ -297,6 +298,28 @@ def meteo_essai(types=range(24)) -> tuple[dict, str]:
     return path, scenario_text("vodka-meteo-essai", f"vodka-bench v2 : essai des météos, {len(shots)} plans, {total:.0f} s")
 
 
+def meteo_pluie() -> tuple[dict, str]:
+    """vodka-meteo-pluie : la rue de la ville (vue « ville » du trainer), un ciel clair de cycle (17) puis les types de
+    base pluvieux de VODKA 0.7.4 (rain.rs, RAINY_BASE_TYPES) : 7 bruine, 8 pluie, 10 orage, 11 ouragan, 12 averse ;
+    20 s chacun (les gouttes, le sol mouillé, la lumière). Il faut l'émulateur qui accepte les types de base
+    (gtx1080ti/banc 6763670) ; pour les gouttes, son « Rain Fix » (LARP_RAIN_FIX=1)."""
+    std = json.loads((REPO / "paths" / "standard.json").read_text(encoding="utf-8"))
+    shots, poses, segments, total = [], {}, [], 0.0
+    poses["ville-pluie"] = pose_for("ville", 3.0, 0.7, 0.0, "ville-pluie")
+    for i, (k, nom) in enumerate([(17, "ciel clair (cycle)"), (7, "bruine"), (8, "pluie"), (10, "orage"), (11, "ouragan"), (12, "averse")]):
+        plan = f"pluie-{k:02d}"
+        shot = fixed_shot(plan, f"Météo n° {k} : {nom}", "traffic", "12:00", "ville")
+        shot["meteo"] = k
+        shots.append(shot)
+        reglage = 16.0 if i == 0 else 14.0
+        segments += fixed_segments(plan, reglage, 6.0)
+        segments[-2]["pose"] = segments[-1]["pose"] = "ville-pluie"
+        total += reglage + 6.0
+    path = base_path(std, "vodka-meteo-pluie", f"vodka-bench v2 : essai de la pluie forcée, {len(shots)} plans, {total:.0f} s",
+                     "Essai (15/12/2026) : les types de base pluvieux forcés, dans la rue. Jamais une mesure.", shots, poses, segments, total)
+    return path, scenario_text("vodka-meteo-pluie", f"vodka-bench v2 : essai de la pluie, {len(shots)} plans, {total:.0f} s")
+
+
 def mes_lieux(fichier: Path) -> tuple[dict, str]:
     """Le parcours « vodka-mes-lieux » : les lieux enregistrés en jeu (tools/vodka_lieu.py enregistrer, plus tard
     la page F10 « Benchmark »), lus dans lieux.json (format : docs/vodka-bench-v2.md). Les lieux avec une heure
@@ -337,6 +360,8 @@ def main() -> None:
         path, sc = reperage()
     elif "--meteo-essai" in sys.argv:
         path, sc = meteo_essai()
+    elif "--meteo-pluie" in sys.argv:
+        path, sc = meteo_pluie()
     else:
         path, sc = build()
     nom = path["id"]
