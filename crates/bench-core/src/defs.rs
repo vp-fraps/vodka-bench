@@ -22,7 +22,8 @@ pub const SAVE_MANIFEST_V1_0: &str = include_str!("../../../saves/benchmark-save
 pub const PRESET_SCHEMA: &str = "gtavi-bench/preset/1.0.0";
 pub const SCENARIO_SCHEMA: &str = "gtavi-bench/scenario/1.0.0";
 pub const PROFILE_SCHEMA: &str = "gtavi-bench/layer-profile/1.0.0";
-pub const MAX_FIXED_LENGTH_S: f64 = 300.0;
+// vodka-bench v2 (15/12/2026) : 900 s, pour le parcours complet (les 10 vues du standard puis les lieux, ~600 s)
+pub const MAX_FIXED_LENGTH_S: f64 = 900.0;
 
 pub const SETTING_FIELDS: [&str; 10] = ["console_profile", "output_width", "output_height", "upscaler", "upscaler_mode",
     "framegen", "framegen_type", "ray_tracing", "frame_cap_fps", "window_mode"];
@@ -402,7 +403,8 @@ fn f(d: &Value, k: &str) -> f64 {
 }
 
 pub fn segment_poses(seg: &Value) -> Vec<String> {
-    if s_of(seg, "kind") == Some("hold") {
+    // vodka-bench v2: a game segment (the title's own camera) is held at its pose in a warm-up
+    if matches!(s_of(seg, "kind"), Some("hold") | Some("game")) {
         vec![s_of(seg, "pose").unwrap_or_default().to_string()]
     } else {
         arr(seg, "keyframes").iter().map(|k| s_of(k, "pose").unwrap_or_default().to_string()).collect()
@@ -439,6 +441,11 @@ pub fn check_path_semantics(d: &Value) -> Vec<String> {
             if poses.get(&n).is_none() {
                 out.push(format!("segment {id}: unknown pose '{n}'"));
             }
+        }
+        let kinds: Vec<Option<&str>> = arr(d, "segments").iter().map(|s| s_of(s, "kind")).collect();
+        let at = arr(d, "segments").iter().position(|s| s_of(s, "id") == Some(id)).unwrap_or(0);
+        if s_of(seg, "kind") == Some("game") && kinds[at..].iter().any(|k| *k != Some("game")) {
+            out.push(format!("segment {id}: a game segment (the title's own camera) is among the path's last segments only"));
         }
         if s_of(seg, "kind") == Some("move") {
             let ts: Vec<f64> = arr(seg, "keyframes").iter().map(|k| f(k, "t_s")).collect();

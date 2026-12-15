@@ -1,0 +1,266 @@
+{
+  "schema": "gtavi-bench/camera-path/1.3.0",
+  "id": "vodka-voiture-essai",
+  "version": "1.1.0",
+  "status": "scouted",
+  "title": "vodka-bench v2 : essai de la caméra du jeu et des appuis, 9 plans, 62 s",
+  "description": "Essai (15/12/2026) : la caméra rendue au jeu et des appuis de manette joués par l'émulateur, pour trouver le trajet du personnage jusqu'à une voiture. Jamais une mesure.",
+  "game_build": "1.0.2.1",
+  "save": "benchmark-save-v1.0",
+  "area": "mixed",
+  "fixed_length_s": 62.0,
+  "clock": {
+    "pin_time_of_day": true,
+    "time_of_day": "12:00",
+    "pin_weather": false,
+    "weather": null,
+    "notes": "Horloge en pause à midi ; un plan avec son heure la pose au début de son réglage. Météo non figée."
+  },
+  "timing": {
+    "world_entry_to_pin_s": 3.0,
+    "settle_s": 0.0,
+    "warmup_s": 0.0,
+    "boundary_rule": "present_time"
+  },
+  "requires": [
+    "camera_pin",
+    "clock_pin",
+    "camera_path_player"
+  ],
+  "shots": [
+    {
+      "id": "depart",
+      "title": "Départ : la maison vue de la cour (caméra de vodka-bench)",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Départ"
+    },
+    {
+      "id": "jeu-1",
+      "title": "Caméra du jeu, sans appui",
+      "area": "outdoor",
+      "camera": "moving",
+      "category": "streaming",
+      "status": "scouted",
+      "description": "Caméra du jeu, sans appui (caméra du jeu, appuis de l'émulateur)"
+    },
+    {
+      "id": "jeu-2",
+      "title": "La caméra tourne (stick droit à droite)",
+      "area": "outdoor",
+      "camera": "moving",
+      "category": "streaming",
+      "status": "scouted",
+      "description": "La caméra tourne (stick droit à droite) (caméra du jeu, appuis de l'émulateur)"
+    },
+    {
+      "id": "jeu-3",
+      "title": "La caméra tourne encore",
+      "area": "outdoor",
+      "camera": "moving",
+      "category": "streaming",
+      "status": "scouted",
+      "description": "La caméra tourne encore (caméra du jeu, appuis de l'émulateur)"
+    },
+    {
+      "id": "jeu-4",
+      "title": "La caméra tourne encore",
+      "area": "outdoor",
+      "camera": "moving",
+      "category": "streaming",
+      "status": "scouted",
+      "description": "La caméra tourne encore (caméra du jeu, appuis de l'émulateur)"
+    },
+    {
+      "id": "jeu-5",
+      "title": "Le personnage marche droit devant 4 s",
+      "area": "outdoor",
+      "camera": "moving",
+      "category": "streaming",
+      "status": "scouted",
+      "description": "Le personnage marche droit devant 4 s (caméra du jeu, appuis de l'émulateur)"
+    },
+    {
+      "id": "jeu-6",
+      "title": "Il marche à droite 2 s",
+      "area": "outdoor",
+      "camera": "moving",
+      "category": "streaming",
+      "status": "scouted",
+      "description": "Il marche à droite 2 s (caméra du jeu, appuis de l'émulateur)"
+    },
+    {
+      "id": "jeu-7",
+      "title": "Il marche à gauche 2 s",
+      "area": "outdoor",
+      "camera": "moving",
+      "category": "streaming",
+      "status": "scouted",
+      "description": "Il marche à gauche 2 s (caméra du jeu, appuis de l'émulateur)"
+    },
+    {
+      "id": "jeu-8",
+      "title": "Y (entrer dans un véhicule, s'il y en a un tout près)",
+      "area": "outdoor",
+      "camera": "moving",
+      "category": "streaming",
+      "status": "scouted",
+      "description": "Y (entrer dans un véhicule, s'il y en a un tout près) (caméra du jeu, appuis de l'émulateur)"
+    }
+  ],
+  "poses": {
+    "house-yard-wide": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          0.0,
+          35.0,
+          3.0
+        ],
+        "look_at_offset_m": [
+          0,
+          0,
+          0
+        ]
+      },
+      "source": "derived (1.3.0): House, yard and drive from across the lot"
+    }
+  },
+  "segments": [
+    {
+      "id": "depart-settle",
+      "shot": "depart",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 10.0,
+      "pose": "house-yard-wide"
+    },
+    {
+      "id": "depart",
+      "shot": "depart",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 4.0,
+      "pose": "house-yard-wide"
+    },
+    {
+      "id": "jeu-1",
+      "shot": "jeu-1",
+      "role": "measure",
+      "kind": "game",
+      "measured": true,
+      "duration_s": 6.0,
+      "pose": "house-yard-wide",
+      "pad": [],
+      "description": "La caméra du jeu et les appuis de l'émulateur (essai de la voiture sans trainer)."
+    },
+    {
+      "id": "jeu-2",
+      "shot": "jeu-2",
+      "role": "measure",
+      "kind": "game",
+      "measured": true,
+      "duration_s": 6.0,
+      "pose": "house-yard-wide",
+      "pad": [
+        "0s stick r 0.5 0",
+        "5.8s stick r 0 0"
+      ],
+      "description": "La caméra du jeu et les appuis de l'émulateur (essai de la voiture sans trainer)."
+    },
+    {
+      "id": "jeu-3",
+      "shot": "jeu-3",
+      "role": "measure",
+      "kind": "game",
+      "measured": true,
+      "duration_s": 6.0,
+      "pose": "house-yard-wide",
+      "pad": [
+        "0s stick r 0.5 0",
+        "5.8s stick r 0 0"
+      ],
+      "description": "La caméra du jeu et les appuis de l'émulateur (essai de la voiture sans trainer)."
+    },
+    {
+      "id": "jeu-4",
+      "shot": "jeu-4",
+      "role": "measure",
+      "kind": "game",
+      "measured": true,
+      "duration_s": 6.0,
+      "pose": "house-yard-wide",
+      "pad": [
+        "0s stick r 0.5 0",
+        "5.8s stick r 0 0"
+      ],
+      "description": "La caméra du jeu et les appuis de l'émulateur (essai de la voiture sans trainer)."
+    },
+    {
+      "id": "jeu-5",
+      "shot": "jeu-5",
+      "role": "measure",
+      "kind": "game",
+      "measured": true,
+      "duration_s": 6.0,
+      "pose": "house-yard-wide",
+      "pad": [
+        "0s stick l 0 0.6",
+        "4s stick l 0 0"
+      ],
+      "description": "La caméra du jeu et les appuis de l'émulateur (essai de la voiture sans trainer)."
+    },
+    {
+      "id": "jeu-6",
+      "shot": "jeu-6",
+      "role": "measure",
+      "kind": "game",
+      "measured": true,
+      "duration_s": 6.0,
+      "pose": "house-yard-wide",
+      "pad": [
+        "0s stick l 0.6 0",
+        "2s stick l 0 0"
+      ],
+      "description": "La caméra du jeu et les appuis de l'émulateur (essai de la voiture sans trainer)."
+    },
+    {
+      "id": "jeu-7",
+      "shot": "jeu-7",
+      "role": "measure",
+      "kind": "game",
+      "measured": true,
+      "duration_s": 6.0,
+      "pose": "house-yard-wide",
+      "pad": [
+        "0s stick l -0.6 0",
+        "2s stick l 0 0"
+      ],
+      "description": "La caméra du jeu et les appuis de l'émulateur (essai de la voiture sans trainer)."
+    },
+    {
+      "id": "jeu-8",
+      "shot": "jeu-8",
+      "role": "measure",
+      "kind": "game",
+      "measured": true,
+      "duration_s": 6.0,
+      "pose": "house-yard-wide",
+      "pad": [
+        "0s press Y 300"
+      ],
+      "description": "La caméra du jeu et les appuis de l'émulateur (essai de la voiture sans trainer)."
+    }
+  ]
+}

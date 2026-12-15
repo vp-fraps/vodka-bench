@@ -345,6 +345,9 @@ pub enum SegPlan {
     Move(Move),
     /// A move that cannot be played (missing keyframe bytes, different sectors): nothing is written.
     Unavailable(String),
+    /// vodka-bench v2: the title's own camera (a drive played by the port's pad script): in a measured
+    /// pass the run lifts the pin at the segment's start; held at these bytes in a warm-up.
+    Game(Option<Frame>),
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -379,6 +382,8 @@ impl CameraPlan {
                         Err(r) => SegPlan::Unavailable(r),
                     }
                 }
+            } else if e.kind == "game" {
+                SegPlan::Game(poses.get(&e.pose).copied())
             } else {
                 SegPlan::Hold(poses.get(&e.pose).copied())
             };
@@ -392,7 +397,7 @@ impl CameraPlan {
         let i = self.segs.iter().position(|s| s.start <= t && t < s.end)?;
         let s = &self.segs[i];
         Some((i, match &s.plan {
-            SegPlan::Hold(f) => *f,
+            SegPlan::Hold(f) | SegPlan::Game(f) => *f,
             SegPlan::Move(m) => Some(m.at(t - s.start)),
             SegPlan::Unavailable(_) => None,
         }))

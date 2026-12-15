@@ -205,6 +205,11 @@ const PRELOAD_WATCHDOG_S: f64 = 6.0 * 3600.0;
 /// Wait lengths seen in this session's passes (streaming gates, the camera setup): the next pass's
 /// TOTAL TIME LEFT starts from them (bench_core::countdown).
 static LEARNED: Mutex<countdown::Learned> = Mutex::new(countdown::Learned::new());
+/// vodka-bench v2: the port's pad script of this run when the path has game segments; their mark
+/// files are `<script>.<segment>`.
+static GAME_MARK_BASE: Mutex<Option<PathBuf>> = Mutex::new(None);
+/// vodka-bench v2: the weather file of this run when the path's shots force the weather.
+static METEO_FILE: Mutex<Option<PathBuf>> = Mutex::new(None);
 
 /// Why a run cannot pin the camera, known before launch: the port's profile has no camera pin,
 /// or no camera map is set. `None`: the pin is attempted (and verified) in the run.
@@ -3606,6 +3611,15 @@ fn run_once(ctx: &Ctx, ctl: &Arc<RunCtl>, sink: &Arc<dyn RunSink>, delivery: &Ar
         let through = apply_port_switches(&mut lp.argv, &mut lp.env, prof.data["launch"]["set_flag"].as_str(), &ctx.port_env);
         ev.ev(json!({"event": "port-switches", "switches": ctx.port_env, "through": through}));
     }
+    // vodka-bench v2: a path whose shots force the weather (`meteo`: the title's weather type number):
+    // VODKA reads it from a file the run writes at each segment's start (LARP_WEATHER_FORCE_FILE)
+    if ctx.path.data["shots"].as_array().is_some_and(|a| a.iter().any(|s| s["meteo"].is_u64())) {
+        let f = run_dir.join("meteo.txt");
+        let _ = std::fs::write(&f, "off\n");
+        lp.env.insert("LARP_WEATHER_FORCE_FILE".into(), f.display().to_string());
+        *METEO_FILE.lock().unwrap_or_else(|e| e.into_inner()) = Some(f.clone());
+        ev.ev(json!({"event": "weather-file", "file": f.display().to_string()}));
+    }
     // what the run starts with despite it (owner, 2026-12-04: "Yes, warnings"): every warning of
     // the plan (the launcher's list before Run), in its order, on the run screen from the start;
     // the press-A note waits for the title screen. The report's flags and picture read the
@@ -3758,7 +3772,29 @@ fn run_once(ctx: &Ctx, ctl: &Arc<RunCtl>, sink: &Arc<dyn RunSink>, delivery: &Ar
         if let Some(parent) = p.parent() {
             let _ = std::fs::create_dir_all(parent);
         }
-        let _ = std::fs::write(&p, text);
+        // vodka-bench v2: the pad steps of the path's game segments (the title's own camera, a drive),
+        // each counted from its segment's start: `<segment>+<s>s <what>`, played by the port once the
+        // run writes the mark file `<script>.<segment>` (VODKA's LARP_INPUT_SCRIPT marks)
+        let mut text = text.clone();
+        if p.file_name().is_some_and(|n| n == "input-script.txt") {
+            let game: Vec<String> = ctx.path.data["segments"].as_array().into_iter().flatten()
+                .filter(|s| s["kind"] == json!("game"))
+                .flat_map(|s| {
+                    let id = s["id"].as_str().unwrap_or("").to_string();
+                    s["pad"].as_array().cloned().unwrap_or_default().into_iter()
+                        .filter_map(move |l| l.as_str().map(|l| format!("{id}+{l}")))
+                })
+                .collect();
+            if !game.is_empty() {
+                text.push_str("# vodka-bench v2: the pad steps of the path's game segments, from each segment's start\n");
+                for l in &game {
+                    text.push_str(l);
+                    text.push('\n');
+                }
+                *GAME_MARK_BASE.lock().unwrap_or_else(|e| e.into_inner()) = Some(p.clone());
+            }
+        }
+        let _ = std::fs::write(&p, &text);
         ev.ev(json!({"event": "wrote", "file": rel.apply(path)}));
     }
     let uses_save =["env", "set"].iter().any(|ch| launch_spec[*ch].as_object().map(|o| o.values().any(|v| vstr(v).contains("{save}"))).unwrap_or(false));
@@ -5611,6 +5647,9 @@ fn run_once(ctx: &Ctx, ctl: &Arc<RunCtl>, sink: &Arc<dyn RunSink>, delivery: &Ar
         };
         let pin_check = || -> Option<String> {
             let p = pin.as_ref()?;
+            if bench_win::camera::GAME_CAMERA.load(Ordering::SeqCst) {
+                return None; // vodka-bench v2: a game segment gave the camera back to the title
+            }
             if fault_unpin && now() - tz > 1.0 {
                 // test only: the title takes its camera back (the sites' original bytes)
                 for s in &p.sites {
@@ -5918,6 +5957,33 @@ fn run_once(ctx: &Ctx, ctl: &Arc<RunCtl>, sink: &Arc<dyn RunSink>, delivery: &Ar
                 ev.ev(json!({"event": "warmup-segment-start", "id": seg.id, "planned": tlc.wall(seg.start), "measured": false, "shot": seg.shot, "role": seg.role, "t": now()}));
             } else {
                 ev.marker(json!({"event": "segment-start", "id": seg.id, "planned": tlc.wall(seg.start), "measured": seg.measured, "shot": seg.shot, "role": seg.role}));
+            }
+            // vodka-bench v2: the shot's forced weather (a transition takes the next shot's), from its start
+            if let Some(f) = METEO_FILE.lock().unwrap_or_else(|e| e.into_inner()).clone() {
+                let shot = seg.shot.clone().or_else(|| timeline[si + 1..].iter().find_map(|x| x.shot.clone()));
+                let want = shot.as_deref().and_then(|id| shots.iter().find(|s| vstr(&s["id"]) == id)).and_then(|s| s["meteo"].as_u64());
+                let text = want.map(|w| format!("{w}\n")).unwrap_or_else(|| "off\n".into());
+                if std::fs::read_to_string(&f).ok().as_deref() != Some(text.as_str()) {
+                    let ok = std::fs::write(&f, &text).is_ok();
+                    ev.ev(json!({"event": evn("weather"), "segment": seg.id, "shot": shot, "type": want, "written": ok}));
+                }
+            }
+            // vodka-bench v2: a game segment of a measured pass: the camera and the streaming focus go back
+            // to the title (the path player writes nothing more), then the mark file starts the port's pad
+            // steps for this segment (a drive). In a warm-up it is held at its pose like a hold.
+            if seg.kind == "game" && !pass_warm {
+                if let Some(p) = pin.as_ref() {
+                    bench_win::camera::GAME_CAMERA.store(true, Ordering::SeqCst);
+                    // the path player may have written this segment's first frame and focus just before
+                    std::thread::sleep(Duration::from_millis(150));
+                    let released = p.release_to_game();
+                    let mark = GAME_MARK_BASE.lock().unwrap_or_else(|e| e.into_inner()).clone()
+                        .map(|b| PathBuf::from(format!("{}.{}", b.display(), seg.id)));
+                    let marked = mark.as_ref().map(|m| std::fs::write(m, b"vodka-bench\n").is_ok());
+                    ev.ev(json!({"event": "game-camera", "segment": seg.id, "shot": seg.shot, "released": released.is_ok(),
+                                 "reason": released.err(), "mark": mark.as_ref().map(|m| m.display().to_string()), "mark_written": marked,
+                                 "t": now(), "note": "the title's own camera and the port's pad steps from here (vodka-bench v2)"}));
+                }
             }
             // the input guard's shot: this measured window as it runs (a warm-up records none)
             let seg_shot_i = seg.shot.as_ref().and_then(|s| shot_ids.iter().position(|x| x == s)).filter(|_| seg.measured && !pass_warm);

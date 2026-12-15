@@ -1766,6 +1766,22 @@ impl CameraPin {
         Ok(dev)
     }
 
+    /// vodka-bench v2, a `game` segment: give the camera back to the title (the sites' original bytes)
+    /// and the streaming focus back to the player (its type as it was before [`CameraPin::set_focus`]),
+    /// the clock staying pinned. [`CameraPin::restore`] at the run's end finds nothing left to unpatch.
+    pub fn release_to_game(&self) -> Result<(), String> {
+        let errors = match self.mem.suspend() {
+            Ok(_s) => unpatch_sites(&self.mem, &self.sites),
+            Err(e) => vec![format!("the process could not be suspended for the writes: {e}")],
+        };
+        if let Some(f) = &self.focus {
+            if let Some((_, orig)) = self.saved.iter().find(|(a, _)| *a == f.type_addr) {
+                self.mem.write(f.type_addr, orig, false).map_err(|e| format!("the focus type was not put back: {e}"))?;
+            }
+        }
+        if errors.is_empty() { Ok(()) } else { Err(format!("camera sites not put back ({})", errors.join("; "))) }
+    }
+
     /// Current frame bytes and the largest float deviation from the pinned reference (skip indices excluded).
     pub fn read_back(&self) -> crate::Result<(Vec<u8>, f32)> {
         let raw = self.mem.read(self.frame_addr, self.frame_size)?;
@@ -2038,6 +2054,10 @@ impl TimelineClock {
     }
 }
 
+/// vodka-bench v2: set by the run at a `game` segment of a measured pass (the title's own camera, a
+/// drive played by the port's pad script): the path player writes no frame and no focus from then on.
+pub static GAME_CAMERA: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 fn now_epoch() -> f64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs_f64()).unwrap_or(0.0)
 }
@@ -2098,7 +2118,7 @@ pub fn play_path_on(rp: &CameraPin, plan: &bench_core::campath::CameraPlan, tl: 
         if let Some(i) = i {
             let s = &plan.segs[i];
             per.push(serde_json::json!({"segment": s.id, "mode": match &s.plan { SegPlan::Hold(Some(_)) => "hold", SegPlan::Hold(None) => "hold-unmapped",
-                SegPlan::Move(_) => "path", SegPlan::Unavailable(_) => "unavailable" }, "samples": st.0, "changed": st.1,
+                SegPlan::Move(_) => "path", SegPlan::Unavailable(_) => "unavailable", SegPlan::Game(_) => "game" }, "samples": st.0, "changed": st.1,
                 "max_plan_dev": if st.2.is_finite() { serde_json::json!(st.2) } else { serde_json::Value::Null }}));
         }
     };
@@ -2118,6 +2138,8 @@ pub fn play_path_on(rp: &CameraPin, plan: &bench_core::campath::CameraPlan, tl: 
             last_move_write = None;
             let (i, planned) = at.unwrap();
             match (planned, &plan.segs[i].plan) {
+                // vodka-bench v2: the title's own camera (a game segment of a measured pass): nothing written
+                _ if GAME_CAMERA.load(Ordering::SeqCst) => reference = rp.mem.read(rp.frame_addr, rp.frame_size).ok(),
                 (Some(f), _) => {
                     // the segment's first frame: all 64 bytes (a hold's pose, a move's first keyframe
                     // with its sector words), in one write
@@ -2141,7 +2163,7 @@ pub fn play_path_on(rp: &CameraPin, plan: &bench_core::campath::CameraPlan, tl: 
             next_sample = now;
             next_write = now + write_dt;
         }
-        let moving = cur.map(|i| matches!(plan.segs[i].plan, SegPlan::Move(_))).unwrap_or(false);
+        let moving = cur.map(|i| matches!(plan.segs[i].plan, SegPlan::Move(_))).unwrap_or(false) && !GAME_CAMERA.load(Ordering::SeqCst);
         if moving && now >= next_write {
             if let Some((_, Some(f))) = &at {
                 if rp.mem.write(rp.frame_addr, &f[..TICK_BYTES], false).is_ok() {
@@ -2185,7 +2207,8 @@ pub fn play_path_on(rp: &CameraPin, plan: &bench_core::campath::CameraPlan, tl: 
             let r = reference.get_or_insert_with(|| raw.clone()).clone();
             let (row, dev) = rp.hold_row(&raw, &r);
             let planned = cur.and_then(|i| match &plan.segs[i].plan {
-                SegPlan::Hold(f) => *f,
+                _ if GAME_CAMERA.load(Ordering::SeqCst) => None,
+                SegPlan::Hold(f) | SegPlan::Game(f) => *f,
                 SegPlan::Move(m) => Some(m.at(tl.at(tr) - plan.segs[i].start)),
                 SegPlan::Unavailable(_) => None,
             });
@@ -2201,7 +2224,7 @@ pub fn play_path_on(rp: &CameraPin, plan: &bench_core::campath::CameraPlan, tl: 
             }
             max_dev = max_dev.max(dev);
             let (seg, kind) = cur.map(|i| (plan.segs[i].id.as_str(), match &plan.segs[i].plan {
-                SegPlan::Hold(_) => "hold", SegPlan::Move(_) => "move", SegPlan::Unavailable(_) => "unavailable" })).unwrap_or(("", ""));
+                SegPlan::Hold(_) => "hold", SegPlan::Move(_) => "move", SegPlan::Unavailable(_) => "unavailable", SegPlan::Game(_) => "game" })).unwrap_or(("", ""));
             let pp = planned.map(|p| {
                 let g = |i: usize| f32::from_le_bytes([p[i * 4], p[i * 4 + 1], p[i * 4 + 2], p[i * 4 + 3]]);
                 format!("{:.4},{:.4},{:.4}", g(12), g(13), g(14))

@@ -1,0 +1,3154 @@
+{
+  "schema": "gtavi-bench/camera-path/1.3.0",
+  "id": "vodka-reperage",
+  "version": "1.1.0",
+  "status": "scouted",
+  "title": "vodka-bench v2 : repérage, 4 vues candidates, 68 s",
+  "description": "Vues candidates à juger sur la planche de captures (jamais une mesure).",
+  "game_build": "1.0.2.1",
+  "save": "benchmark-save-v1.0",
+  "area": "mixed",
+  "fixed_length_s": 68.0,
+  "clock": {
+    "pin_time_of_day": true,
+    "time_of_day": "12:00",
+    "pin_weather": false,
+    "weather": null,
+    "notes": "Horloge en pause à midi ; un plan avec son heure la pose au début de son réglage. Météo non figée."
+  },
+  "timing": {
+    "world_entry_to_pin_s": 3.0,
+    "settle_s": 0.0,
+    "warmup_s": 0.0,
+    "boundary_rule": "present_time"
+  },
+  "requires": [
+    "camera_pin",
+    "clock_pin",
+    "camera_path_player"
+  ],
+  "shots": [
+    {
+      "id": "boite-r25",
+      "title": "Boîte : 25 m en arrière, 6 m",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Boîte : 25 m en arrière, 6 m",
+      "requires": [
+        "focus"
+      ]
+    },
+    {
+      "id": "foret-traversee",
+      "title": "Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement)",
+      "area": "outdoor",
+      "camera": "moving",
+      "category": "streaming",
+      "status": "scouted",
+      "description": "Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement) : 140 m en 10 s en ligne droite, puis 2 s de tenue. Mesuré comme un test de chargement du décor (à-coups, lectures du disque), pas comme une vue stable.",
+      "requires": [
+        "focus"
+      ]
+    },
+    {
+      "id": "lac-survol",
+      "title": "Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement)",
+      "area": "outdoor",
+      "camera": "moving",
+      "category": "streaming",
+      "status": "scouted",
+      "description": "Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement) : 450 m en 10 s en ligne droite, puis 2 s de tenue. Mesuré comme un test de chargement du décor (à-coups, lectures du disque), pas comme une vue stable.",
+      "requires": [
+        "focus"
+      ]
+    },
+    {
+      "id": "cote-survol",
+      "title": "Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement)",
+      "area": "outdoor",
+      "camera": "moving",
+      "category": "streaming",
+      "status": "scouted",
+      "description": "Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement) : 450 m en 10 s en ligne droite, puis 2 s de tenue. Mesuré comme un test de chargement du décor (à-coups, lectures du disque), pas comme une vue stable.",
+      "requires": [
+        "focus"
+      ]
+    }
+  ],
+  "poses": {
+    "boite-r25": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          1693.407,
+          6784.616,
+          1.181
+        ],
+        "heading_deg": 229.15,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 : lieu « boite » du trainer (-674.33, 1235.28, 2.79), cap caméra 139.15 deg (jeu), 25.0 m en arrière, 6.0 m plus haut, tangage -8.0 deg"
+    },
+    "foret-traversee-k0": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2162.617,
+          7579.674,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 0 à 0.00 s"
+    },
+    "foret-traversee-k1": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2162.007,
+          7583.121,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 1 à 0.25 s"
+    },
+    "foret-traversee-k2": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2161.397,
+          7586.567,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 2 à 0.50 s"
+    },
+    "foret-traversee-k3": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2160.787,
+          7590.014,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 3 à 0.75 s"
+    },
+    "foret-traversee-k4": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2160.177,
+          7593.46,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 4 à 1.00 s"
+    },
+    "foret-traversee-k5": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2159.566,
+          7596.906,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 5 à 1.25 s"
+    },
+    "foret-traversee-k6": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2158.956,
+          7600.353,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 6 à 1.50 s"
+    },
+    "foret-traversee-k7": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2158.346,
+          7603.799,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 7 à 1.75 s"
+    },
+    "foret-traversee-k8": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2157.736,
+          7607.246,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 8 à 2.00 s"
+    },
+    "foret-traversee-k9": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2157.126,
+          7610.692,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 9 à 2.25 s"
+    },
+    "foret-traversee-k10": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2156.515,
+          7614.138,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 10 à 2.50 s"
+    },
+    "foret-traversee-k11": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2155.905,
+          7617.585,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 11 à 2.75 s"
+    },
+    "foret-traversee-k12": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2155.295,
+          7621.031,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 12 à 3.00 s"
+    },
+    "foret-traversee-k13": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2154.685,
+          7624.478,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 13 à 3.25 s"
+    },
+    "foret-traversee-k14": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2154.075,
+          7627.924,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 14 à 3.50 s"
+    },
+    "foret-traversee-k15": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2153.465,
+          7631.37,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 15 à 3.75 s"
+    },
+    "foret-traversee-k16": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2152.854,
+          7634.817,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 16 à 4.00 s"
+    },
+    "foret-traversee-k17": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2152.244,
+          7638.263,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 17 à 4.25 s"
+    },
+    "foret-traversee-k18": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2151.634,
+          7641.71,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 18 à 4.50 s"
+    },
+    "foret-traversee-k19": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2151.024,
+          7645.156,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 19 à 4.75 s"
+    },
+    "foret-traversee-k20": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2150.414,
+          7648.602,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 20 à 5.00 s"
+    },
+    "foret-traversee-k21": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2149.804,
+          7652.049,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 21 à 5.25 s"
+    },
+    "foret-traversee-k22": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2149.193,
+          7655.495,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 22 à 5.50 s"
+    },
+    "foret-traversee-k23": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2148.583,
+          7658.942,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 23 à 5.75 s"
+    },
+    "foret-traversee-k24": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2147.973,
+          7662.388,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 24 à 6.00 s"
+    },
+    "foret-traversee-k25": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2147.363,
+          7665.834,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 25 à 6.25 s"
+    },
+    "foret-traversee-k26": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2146.753,
+          7669.281,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 26 à 6.50 s"
+    },
+    "foret-traversee-k27": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2146.143,
+          7672.727,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 27 à 6.75 s"
+    },
+    "foret-traversee-k28": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2145.532,
+          7676.174,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 28 à 7.00 s"
+    },
+    "foret-traversee-k29": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2144.922,
+          7679.62,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 29 à 7.25 s"
+    },
+    "foret-traversee-k30": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2144.312,
+          7683.066,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 30 à 7.50 s"
+    },
+    "foret-traversee-k31": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2143.702,
+          7686.513,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 31 à 7.75 s"
+    },
+    "foret-traversee-k32": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2143.092,
+          7689.959,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 32 à 8.00 s"
+    },
+    "foret-traversee-k33": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2142.481,
+          7693.406,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 33 à 8.25 s"
+    },
+    "foret-traversee-k34": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2141.871,
+          7696.852,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 34 à 8.50 s"
+    },
+    "foret-traversee-k35": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2141.261,
+          7700.298,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 35 à 8.75 s"
+    },
+    "foret-traversee-k36": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2140.651,
+          7703.745,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 36 à 9.00 s"
+    },
+    "foret-traversee-k37": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2140.041,
+          7707.191,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 37 à 9.25 s"
+    },
+    "foret-traversee-k38": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2139.431,
+          7710.638,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 38 à 9.50 s"
+    },
+    "foret-traversee-k39": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2138.82,
+          7714.084,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 39 à 9.75 s"
+    },
+    "foret-traversee-k40": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2138.21,
+          7717.53,
+          7.029
+        ],
+        "heading_deg": 79.96,
+        "pitch_deg": -8.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Traversée de la forêt à 6 m du sol, 14 m/s (test de chargement), image clé 40 à 10.00 s"
+    },
+    "lac-survol-k0": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2149.52,
+          7579.712,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 0 à 0.00 s"
+    },
+    "lac-survol-k1": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2139.024,
+          7583.76,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 1 à 0.25 s"
+    },
+    "lac-survol-k2": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2128.528,
+          7587.808,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 2 à 0.50 s"
+    },
+    "lac-survol-k3": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2118.031,
+          7591.856,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 3 à 0.75 s"
+    },
+    "lac-survol-k4": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2107.535,
+          7595.904,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 4 à 1.00 s"
+    },
+    "lac-survol-k5": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2097.038,
+          7599.953,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 5 à 1.25 s"
+    },
+    "lac-survol-k6": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2086.542,
+          7604.001,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 6 à 1.50 s"
+    },
+    "lac-survol-k7": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2076.045,
+          7608.049,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 7 à 1.75 s"
+    },
+    "lac-survol-k8": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2065.549,
+          7612.097,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 8 à 2.00 s"
+    },
+    "lac-survol-k9": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2055.053,
+          7616.145,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 9 à 2.25 s"
+    },
+    "lac-survol-k10": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2044.556,
+          7620.193,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 10 à 2.50 s"
+    },
+    "lac-survol-k11": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2034.06,
+          7624.241,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 11 à 2.75 s"
+    },
+    "lac-survol-k12": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2023.563,
+          7628.289,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 12 à 3.00 s"
+    },
+    "lac-survol-k13": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2013.067,
+          7632.338,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 13 à 3.25 s"
+    },
+    "lac-survol-k14": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -2002.57,
+          7636.386,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 14 à 3.50 s"
+    },
+    "lac-survol-k15": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -1992.074,
+          7640.434,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 15 à 3.75 s"
+    },
+    "lac-survol-k16": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -1981.578,
+          7644.482,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 16 à 4.00 s"
+    },
+    "lac-survol-k17": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -1971.081,
+          7648.53,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 17 à 4.25 s"
+    },
+    "lac-survol-k18": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -1960.585,
+          7652.578,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 18 à 4.50 s"
+    },
+    "lac-survol-k19": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -1950.088,
+          7656.626,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 19 à 4.75 s"
+    },
+    "lac-survol-k20": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -1939.592,
+          7660.674,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 20 à 5.00 s"
+    },
+    "lac-survol-k21": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -1929.095,
+          7664.723,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 21 à 5.25 s"
+    },
+    "lac-survol-k22": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -1918.599,
+          7668.771,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 22 à 5.50 s"
+    },
+    "lac-survol-k23": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -1908.103,
+          7672.819,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 23 à 5.75 s"
+    },
+    "lac-survol-k24": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -1897.606,
+          7676.867,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 24 à 6.00 s"
+    },
+    "lac-survol-k25": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -1887.11,
+          7680.915,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 25 à 6.25 s"
+    },
+    "lac-survol-k26": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -1876.613,
+          7684.963,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 26 à 6.50 s"
+    },
+    "lac-survol-k27": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -1866.117,
+          7689.011,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 27 à 6.75 s"
+    },
+    "lac-survol-k28": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -1855.62,
+          7693.06,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 28 à 7.00 s"
+    },
+    "lac-survol-k29": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -1845.124,
+          7697.108,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 29 à 7.25 s"
+    },
+    "lac-survol-k30": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -1834.627,
+          7701.156,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 30 à 7.50 s"
+    },
+    "lac-survol-k31": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -1824.131,
+          7705.204,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 31 à 7.75 s"
+    },
+    "lac-survol-k32": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -1813.635,
+          7709.252,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 32 à 8.00 s"
+    },
+    "lac-survol-k33": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -1803.138,
+          7713.3,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 33 à 8.25 s"
+    },
+    "lac-survol-k34": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -1792.642,
+          7717.348,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 34 à 8.50 s"
+    },
+    "lac-survol-k35": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -1782.145,
+          7721.396,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 35 à 8.75 s"
+    },
+    "lac-survol-k36": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -1771.649,
+          7725.445,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 36 à 9.00 s"
+    },
+    "lac-survol-k37": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -1761.152,
+          7729.493,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 37 à 9.25 s"
+    },
+    "lac-survol-k38": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -1750.656,
+          7733.541,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 38 à 9.50 s"
+    },
+    "lac-survol-k39": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -1740.16,
+          7737.589,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 39 à 9.75 s"
+    },
+    "lac-survol-k40": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          -1729.663,
+          7741.637,
+          28.144
+        ],
+        "heading_deg": 21.09,
+        "pitch_deg": -15.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Survol du lac et de la forêt à 30 m, 45 m/s (test de chargement), image clé 40 à 10.00 s"
+    },
+    "cote-survol-k0": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2879.878,
+          10316.92,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 0 à 0.00 s"
+    },
+    "cote-survol-k1": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2873.16,
+          10307.896,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 1 à 0.25 s"
+    },
+    "cote-survol-k2": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2866.441,
+          10298.873,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 2 à 0.50 s"
+    },
+    "cote-survol-k3": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2859.723,
+          10289.849,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 3 à 0.75 s"
+    },
+    "cote-survol-k4": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2853.004,
+          10280.826,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 4 à 1.00 s"
+    },
+    "cote-survol-k5": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2846.286,
+          10271.802,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 5 à 1.25 s"
+    },
+    "cote-survol-k6": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2839.567,
+          10262.779,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 6 à 1.50 s"
+    },
+    "cote-survol-k7": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2832.848,
+          10253.755,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 7 à 1.75 s"
+    },
+    "cote-survol-k8": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2826.13,
+          10244.732,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 8 à 2.00 s"
+    },
+    "cote-survol-k9": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2819.411,
+          10235.708,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 9 à 2.25 s"
+    },
+    "cote-survol-k10": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2812.693,
+          10226.685,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 10 à 2.50 s"
+    },
+    "cote-survol-k11": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2805.974,
+          10217.661,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 11 à 2.75 s"
+    },
+    "cote-survol-k12": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2799.256,
+          10208.638,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 12 à 3.00 s"
+    },
+    "cote-survol-k13": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2792.537,
+          10199.614,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 13 à 3.25 s"
+    },
+    "cote-survol-k14": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2785.818,
+          10190.591,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 14 à 3.50 s"
+    },
+    "cote-survol-k15": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2779.1,
+          10181.567,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 15 à 3.75 s"
+    },
+    "cote-survol-k16": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2772.381,
+          10172.544,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 16 à 4.00 s"
+    },
+    "cote-survol-k17": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2765.663,
+          10163.52,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 17 à 4.25 s"
+    },
+    "cote-survol-k18": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2758.944,
+          10154.497,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 18 à 4.50 s"
+    },
+    "cote-survol-k19": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2752.226,
+          10145.473,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 19 à 4.75 s"
+    },
+    "cote-survol-k20": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2745.507,
+          10136.45,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 20 à 5.00 s"
+    },
+    "cote-survol-k21": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2738.789,
+          10127.426,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 21 à 5.25 s"
+    },
+    "cote-survol-k22": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2732.07,
+          10118.403,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 22 à 5.50 s"
+    },
+    "cote-survol-k23": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2725.351,
+          10109.379,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 23 à 5.75 s"
+    },
+    "cote-survol-k24": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2718.633,
+          10100.356,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 24 à 6.00 s"
+    },
+    "cote-survol-k25": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2711.914,
+          10091.332,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 25 à 6.25 s"
+    },
+    "cote-survol-k26": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2705.196,
+          10082.309,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 26 à 6.50 s"
+    },
+    "cote-survol-k27": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2698.477,
+          10073.285,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 27 à 6.75 s"
+    },
+    "cote-survol-k28": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2691.759,
+          10064.262,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 28 à 7.00 s"
+    },
+    "cote-survol-k29": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2685.04,
+          10055.238,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 29 à 7.25 s"
+    },
+    "cote-survol-k30": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2678.322,
+          10046.215,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 30 à 7.50 s"
+    },
+    "cote-survol-k31": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2671.603,
+          10037.191,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 31 à 7.75 s"
+    },
+    "cote-survol-k32": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2664.884,
+          10028.168,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 32 à 8.00 s"
+    },
+    "cote-survol-k33": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2658.166,
+          10019.145,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 33 à 8.25 s"
+    },
+    "cote-survol-k34": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2651.447,
+          10010.121,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 34 à 8.50 s"
+    },
+    "cote-survol-k35": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2644.729,
+          10001.098,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 35 à 8.75 s"
+    },
+    "cote-survol-k36": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2638.01,
+          9992.074,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 36 à 9.00 s"
+    },
+    "cote-survol-k37": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2631.292,
+          9983.051,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 37 à 9.25 s"
+    },
+    "cote-survol-k38": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2624.573,
+          9974.027,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 38 à 9.50 s"
+    },
+    "cote-survol-k39": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2617.855,
+          9965.004,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 39 à 9.75 s"
+    },
+    "cote-survol-k40": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          2611.136,
+          9955.98,
+          34.097
+        ],
+        "heading_deg": 233.33,
+        "pitch_deg": -10.0
+      },
+      "source": "vodka-bench v2 (15/12/2026) : Arrivée sur la côte depuis la mer, à 40 m, 45 m/s (test de chargement), image clé 40 à 10.00 s"
+    }
+  },
+  "segments": [
+    {
+      "id": "boite-r25-settle",
+      "shot": "boite-r25",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 16.0,
+      "pose": "boite-r25",
+      "description": "Non mesuré : la caméra vient d'arriver, le décor se charge."
+    },
+    {
+      "id": "boite-r25",
+      "shot": "boite-r25",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 4.0,
+      "pose": "boite-r25",
+      "description": "Mesuré : vue fixe, caméra et horloge figées."
+    },
+    {
+      "id": "foret-traversee-settle",
+      "shot": "foret-traversee",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 4.0,
+      "pose": "foret-traversee-k0",
+      "description": "Non mesuré : la caméra vient d'arriver au départ, le décor se charge."
+    },
+    {
+      "id": "foret-traversee",
+      "shot": "foret-traversee",
+      "role": "measure",
+      "kind": "move",
+      "measured": true,
+      "duration_s": 12.0,
+      "keyframes": [
+        {
+          "t_s": 0.0,
+          "pose": "foret-traversee-k0"
+        },
+        {
+          "t_s": 0.25,
+          "pose": "foret-traversee-k1"
+        },
+        {
+          "t_s": 0.5,
+          "pose": "foret-traversee-k2"
+        },
+        {
+          "t_s": 0.75,
+          "pose": "foret-traversee-k3"
+        },
+        {
+          "t_s": 1.0,
+          "pose": "foret-traversee-k4"
+        },
+        {
+          "t_s": 1.25,
+          "pose": "foret-traversee-k5"
+        },
+        {
+          "t_s": 1.5,
+          "pose": "foret-traversee-k6"
+        },
+        {
+          "t_s": 1.75,
+          "pose": "foret-traversee-k7"
+        },
+        {
+          "t_s": 2.0,
+          "pose": "foret-traversee-k8"
+        },
+        {
+          "t_s": 2.25,
+          "pose": "foret-traversee-k9"
+        },
+        {
+          "t_s": 2.5,
+          "pose": "foret-traversee-k10"
+        },
+        {
+          "t_s": 2.75,
+          "pose": "foret-traversee-k11"
+        },
+        {
+          "t_s": 3.0,
+          "pose": "foret-traversee-k12"
+        },
+        {
+          "t_s": 3.25,
+          "pose": "foret-traversee-k13"
+        },
+        {
+          "t_s": 3.5,
+          "pose": "foret-traversee-k14"
+        },
+        {
+          "t_s": 3.75,
+          "pose": "foret-traversee-k15"
+        },
+        {
+          "t_s": 4.0,
+          "pose": "foret-traversee-k16"
+        },
+        {
+          "t_s": 4.25,
+          "pose": "foret-traversee-k17"
+        },
+        {
+          "t_s": 4.5,
+          "pose": "foret-traversee-k18"
+        },
+        {
+          "t_s": 4.75,
+          "pose": "foret-traversee-k19"
+        },
+        {
+          "t_s": 5.0,
+          "pose": "foret-traversee-k20"
+        },
+        {
+          "t_s": 5.25,
+          "pose": "foret-traversee-k21"
+        },
+        {
+          "t_s": 5.5,
+          "pose": "foret-traversee-k22"
+        },
+        {
+          "t_s": 5.75,
+          "pose": "foret-traversee-k23"
+        },
+        {
+          "t_s": 6.0,
+          "pose": "foret-traversee-k24"
+        },
+        {
+          "t_s": 6.25,
+          "pose": "foret-traversee-k25"
+        },
+        {
+          "t_s": 6.5,
+          "pose": "foret-traversee-k26"
+        },
+        {
+          "t_s": 6.75,
+          "pose": "foret-traversee-k27"
+        },
+        {
+          "t_s": 7.0,
+          "pose": "foret-traversee-k28"
+        },
+        {
+          "t_s": 7.25,
+          "pose": "foret-traversee-k29"
+        },
+        {
+          "t_s": 7.5,
+          "pose": "foret-traversee-k30"
+        },
+        {
+          "t_s": 7.75,
+          "pose": "foret-traversee-k31"
+        },
+        {
+          "t_s": 8.0,
+          "pose": "foret-traversee-k32"
+        },
+        {
+          "t_s": 8.25,
+          "pose": "foret-traversee-k33"
+        },
+        {
+          "t_s": 8.5,
+          "pose": "foret-traversee-k34"
+        },
+        {
+          "t_s": 8.75,
+          "pose": "foret-traversee-k35"
+        },
+        {
+          "t_s": 9.0,
+          "pose": "foret-traversee-k36"
+        },
+        {
+          "t_s": 9.25,
+          "pose": "foret-traversee-k37"
+        },
+        {
+          "t_s": 9.5,
+          "pose": "foret-traversee-k38"
+        },
+        {
+          "t_s": 9.75,
+          "pose": "foret-traversee-k39"
+        },
+        {
+          "t_s": 10.0,
+          "pose": "foret-traversee-k40"
+        },
+        {
+          "t_s": 12.0,
+          "pose": "foret-traversee-k40"
+        }
+      ],
+      "interpolation": "linear",
+      "description": "Mesuré comme un test de chargement du décor : vitesse constante, puis tenue à la fin."
+    },
+    {
+      "id": "lac-survol-settle",
+      "shot": "lac-survol",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 4.0,
+      "pose": "lac-survol-k0",
+      "description": "Non mesuré : la caméra vient d'arriver au départ, le décor se charge."
+    },
+    {
+      "id": "lac-survol",
+      "shot": "lac-survol",
+      "role": "measure",
+      "kind": "move",
+      "measured": true,
+      "duration_s": 12.0,
+      "keyframes": [
+        {
+          "t_s": 0.0,
+          "pose": "lac-survol-k0"
+        },
+        {
+          "t_s": 0.25,
+          "pose": "lac-survol-k1"
+        },
+        {
+          "t_s": 0.5,
+          "pose": "lac-survol-k2"
+        },
+        {
+          "t_s": 0.75,
+          "pose": "lac-survol-k3"
+        },
+        {
+          "t_s": 1.0,
+          "pose": "lac-survol-k4"
+        },
+        {
+          "t_s": 1.25,
+          "pose": "lac-survol-k5"
+        },
+        {
+          "t_s": 1.5,
+          "pose": "lac-survol-k6"
+        },
+        {
+          "t_s": 1.75,
+          "pose": "lac-survol-k7"
+        },
+        {
+          "t_s": 2.0,
+          "pose": "lac-survol-k8"
+        },
+        {
+          "t_s": 2.25,
+          "pose": "lac-survol-k9"
+        },
+        {
+          "t_s": 2.5,
+          "pose": "lac-survol-k10"
+        },
+        {
+          "t_s": 2.75,
+          "pose": "lac-survol-k11"
+        },
+        {
+          "t_s": 3.0,
+          "pose": "lac-survol-k12"
+        },
+        {
+          "t_s": 3.25,
+          "pose": "lac-survol-k13"
+        },
+        {
+          "t_s": 3.5,
+          "pose": "lac-survol-k14"
+        },
+        {
+          "t_s": 3.75,
+          "pose": "lac-survol-k15"
+        },
+        {
+          "t_s": 4.0,
+          "pose": "lac-survol-k16"
+        },
+        {
+          "t_s": 4.25,
+          "pose": "lac-survol-k17"
+        },
+        {
+          "t_s": 4.5,
+          "pose": "lac-survol-k18"
+        },
+        {
+          "t_s": 4.75,
+          "pose": "lac-survol-k19"
+        },
+        {
+          "t_s": 5.0,
+          "pose": "lac-survol-k20"
+        },
+        {
+          "t_s": 5.25,
+          "pose": "lac-survol-k21"
+        },
+        {
+          "t_s": 5.5,
+          "pose": "lac-survol-k22"
+        },
+        {
+          "t_s": 5.75,
+          "pose": "lac-survol-k23"
+        },
+        {
+          "t_s": 6.0,
+          "pose": "lac-survol-k24"
+        },
+        {
+          "t_s": 6.25,
+          "pose": "lac-survol-k25"
+        },
+        {
+          "t_s": 6.5,
+          "pose": "lac-survol-k26"
+        },
+        {
+          "t_s": 6.75,
+          "pose": "lac-survol-k27"
+        },
+        {
+          "t_s": 7.0,
+          "pose": "lac-survol-k28"
+        },
+        {
+          "t_s": 7.25,
+          "pose": "lac-survol-k29"
+        },
+        {
+          "t_s": 7.5,
+          "pose": "lac-survol-k30"
+        },
+        {
+          "t_s": 7.75,
+          "pose": "lac-survol-k31"
+        },
+        {
+          "t_s": 8.0,
+          "pose": "lac-survol-k32"
+        },
+        {
+          "t_s": 8.25,
+          "pose": "lac-survol-k33"
+        },
+        {
+          "t_s": 8.5,
+          "pose": "lac-survol-k34"
+        },
+        {
+          "t_s": 8.75,
+          "pose": "lac-survol-k35"
+        },
+        {
+          "t_s": 9.0,
+          "pose": "lac-survol-k36"
+        },
+        {
+          "t_s": 9.25,
+          "pose": "lac-survol-k37"
+        },
+        {
+          "t_s": 9.5,
+          "pose": "lac-survol-k38"
+        },
+        {
+          "t_s": 9.75,
+          "pose": "lac-survol-k39"
+        },
+        {
+          "t_s": 10.0,
+          "pose": "lac-survol-k40"
+        },
+        {
+          "t_s": 12.0,
+          "pose": "lac-survol-k40"
+        }
+      ],
+      "interpolation": "linear",
+      "description": "Mesuré comme un test de chargement du décor : vitesse constante, puis tenue à la fin."
+    },
+    {
+      "id": "cote-survol-settle",
+      "shot": "cote-survol",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 4.0,
+      "pose": "cote-survol-k0",
+      "description": "Non mesuré : la caméra vient d'arriver au départ, le décor se charge."
+    },
+    {
+      "id": "cote-survol",
+      "shot": "cote-survol",
+      "role": "measure",
+      "kind": "move",
+      "measured": true,
+      "duration_s": 12.0,
+      "keyframes": [
+        {
+          "t_s": 0.0,
+          "pose": "cote-survol-k0"
+        },
+        {
+          "t_s": 0.25,
+          "pose": "cote-survol-k1"
+        },
+        {
+          "t_s": 0.5,
+          "pose": "cote-survol-k2"
+        },
+        {
+          "t_s": 0.75,
+          "pose": "cote-survol-k3"
+        },
+        {
+          "t_s": 1.0,
+          "pose": "cote-survol-k4"
+        },
+        {
+          "t_s": 1.25,
+          "pose": "cote-survol-k5"
+        },
+        {
+          "t_s": 1.5,
+          "pose": "cote-survol-k6"
+        },
+        {
+          "t_s": 1.75,
+          "pose": "cote-survol-k7"
+        },
+        {
+          "t_s": 2.0,
+          "pose": "cote-survol-k8"
+        },
+        {
+          "t_s": 2.25,
+          "pose": "cote-survol-k9"
+        },
+        {
+          "t_s": 2.5,
+          "pose": "cote-survol-k10"
+        },
+        {
+          "t_s": 2.75,
+          "pose": "cote-survol-k11"
+        },
+        {
+          "t_s": 3.0,
+          "pose": "cote-survol-k12"
+        },
+        {
+          "t_s": 3.25,
+          "pose": "cote-survol-k13"
+        },
+        {
+          "t_s": 3.5,
+          "pose": "cote-survol-k14"
+        },
+        {
+          "t_s": 3.75,
+          "pose": "cote-survol-k15"
+        },
+        {
+          "t_s": 4.0,
+          "pose": "cote-survol-k16"
+        },
+        {
+          "t_s": 4.25,
+          "pose": "cote-survol-k17"
+        },
+        {
+          "t_s": 4.5,
+          "pose": "cote-survol-k18"
+        },
+        {
+          "t_s": 4.75,
+          "pose": "cote-survol-k19"
+        },
+        {
+          "t_s": 5.0,
+          "pose": "cote-survol-k20"
+        },
+        {
+          "t_s": 5.25,
+          "pose": "cote-survol-k21"
+        },
+        {
+          "t_s": 5.5,
+          "pose": "cote-survol-k22"
+        },
+        {
+          "t_s": 5.75,
+          "pose": "cote-survol-k23"
+        },
+        {
+          "t_s": 6.0,
+          "pose": "cote-survol-k24"
+        },
+        {
+          "t_s": 6.25,
+          "pose": "cote-survol-k25"
+        },
+        {
+          "t_s": 6.5,
+          "pose": "cote-survol-k26"
+        },
+        {
+          "t_s": 6.75,
+          "pose": "cote-survol-k27"
+        },
+        {
+          "t_s": 7.0,
+          "pose": "cote-survol-k28"
+        },
+        {
+          "t_s": 7.25,
+          "pose": "cote-survol-k29"
+        },
+        {
+          "t_s": 7.5,
+          "pose": "cote-survol-k30"
+        },
+        {
+          "t_s": 7.75,
+          "pose": "cote-survol-k31"
+        },
+        {
+          "t_s": 8.0,
+          "pose": "cote-survol-k32"
+        },
+        {
+          "t_s": 8.25,
+          "pose": "cote-survol-k33"
+        },
+        {
+          "t_s": 8.5,
+          "pose": "cote-survol-k34"
+        },
+        {
+          "t_s": 8.75,
+          "pose": "cote-survol-k35"
+        },
+        {
+          "t_s": 9.0,
+          "pose": "cote-survol-k36"
+        },
+        {
+          "t_s": 9.25,
+          "pose": "cote-survol-k37"
+        },
+        {
+          "t_s": 9.5,
+          "pose": "cote-survol-k38"
+        },
+        {
+          "t_s": 9.75,
+          "pose": "cote-survol-k39"
+        },
+        {
+          "t_s": 10.0,
+          "pose": "cote-survol-k40"
+        },
+        {
+          "t_s": 12.0,
+          "pose": "cote-survol-k40"
+        }
+      ],
+      "interpolation": "linear",
+      "description": "Mesuré comme un test de chargement du décor : vitesse constante, puis tenue à la fin."
+    }
+  ]
+}

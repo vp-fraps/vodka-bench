@@ -841,7 +841,7 @@ id = "vodka"
 status = "unverified"
 title = "PascalVodka / VODKA (larp-based, vodka.exe): run --execute, LARP_* switches, one 'hitch:' line per present (LARP_HITCH_MS=1)"
 [variant.detect]
-exe_names = ["vodka.exe"]
+exe_names = ["vodka.exe", "vodka-banc.exe"]   # vodka-banc.exe : the bench's own build of the fork (15/12/2026), beside the test one
 exe_dirs = ["", "bin", "target/release"]
 priority = 8
 exe_strings_required = ["LARP_INPUT_SCRIPT", "LARP_HITCH_MS"]

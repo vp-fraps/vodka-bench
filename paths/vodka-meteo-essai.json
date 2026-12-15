@@ -1,0 +1,824 @@
+{
+  "schema": "gtavi-bench/camera-path/1.3.0",
+  "id": "vodka-meteo-essai",
+  "version": "1.1.0",
+  "status": "scouted",
+  "title": "vodka-bench v2 : essai des météos forcées, 24 plans, 249 s",
+  "description": "Essai (15/12/2026) : une météo forcée par plan, la même vue. Jamais une mesure.",
+  "game_build": "1.0.2.1",
+  "save": "benchmark-save-v1.0",
+  "area": "mixed",
+  "fixed_length_s": 249.0,
+  "clock": {
+    "pin_time_of_day": true,
+    "time_of_day": "12:00",
+    "pin_weather": false,
+    "weather": null,
+    "notes": "Horloge en pause à midi ; un plan avec son heure la pose au début de son réglage. Météo non figée."
+  },
+  "timing": {
+    "world_entry_to_pin_s": 3.0,
+    "settle_s": 0.0,
+    "warmup_s": 0.0,
+    "boundary_rule": "present_time"
+  },
+  "requires": [
+    "camera_pin",
+    "clock_pin",
+    "camera_path_player"
+  ],
+  "shots": [
+    {
+      "id": "meteo-00",
+      "title": "Météo forcée n° 0",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Météo forcée n° 0",
+      "time_of_day": "12:00",
+      "requires": [
+        "focus"
+      ],
+      "meteo": 0
+    },
+    {
+      "id": "meteo-01",
+      "title": "Météo forcée n° 1",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Météo forcée n° 1",
+      "time_of_day": "12:00",
+      "requires": [
+        "focus"
+      ],
+      "meteo": 1
+    },
+    {
+      "id": "meteo-02",
+      "title": "Météo forcée n° 2",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Météo forcée n° 2",
+      "time_of_day": "12:00",
+      "requires": [
+        "focus"
+      ],
+      "meteo": 2
+    },
+    {
+      "id": "meteo-03",
+      "title": "Météo forcée n° 3",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Météo forcée n° 3",
+      "time_of_day": "12:00",
+      "requires": [
+        "focus"
+      ],
+      "meteo": 3
+    },
+    {
+      "id": "meteo-04",
+      "title": "Météo forcée n° 4",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Météo forcée n° 4",
+      "time_of_day": "12:00",
+      "requires": [
+        "focus"
+      ],
+      "meteo": 4
+    },
+    {
+      "id": "meteo-05",
+      "title": "Météo forcée n° 5",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Météo forcée n° 5",
+      "time_of_day": "12:00",
+      "requires": [
+        "focus"
+      ],
+      "meteo": 5
+    },
+    {
+      "id": "meteo-06",
+      "title": "Météo forcée n° 6",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Météo forcée n° 6",
+      "time_of_day": "12:00",
+      "requires": [
+        "focus"
+      ],
+      "meteo": 6
+    },
+    {
+      "id": "meteo-07",
+      "title": "Météo forcée n° 7",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Météo forcée n° 7",
+      "time_of_day": "12:00",
+      "requires": [
+        "focus"
+      ],
+      "meteo": 7
+    },
+    {
+      "id": "meteo-08",
+      "title": "Météo forcée n° 8",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Météo forcée n° 8",
+      "time_of_day": "12:00",
+      "requires": [
+        "focus"
+      ],
+      "meteo": 8
+    },
+    {
+      "id": "meteo-09",
+      "title": "Météo forcée n° 9",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Météo forcée n° 9",
+      "time_of_day": "12:00",
+      "requires": [
+        "focus"
+      ],
+      "meteo": 9
+    },
+    {
+      "id": "meteo-10",
+      "title": "Météo forcée n° 10",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Météo forcée n° 10",
+      "time_of_day": "12:00",
+      "requires": [
+        "focus"
+      ],
+      "meteo": 10
+    },
+    {
+      "id": "meteo-11",
+      "title": "Météo forcée n° 11",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Météo forcée n° 11",
+      "time_of_day": "12:00",
+      "requires": [
+        "focus"
+      ],
+      "meteo": 11
+    },
+    {
+      "id": "meteo-12",
+      "title": "Météo forcée n° 12",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Météo forcée n° 12",
+      "time_of_day": "12:00",
+      "requires": [
+        "focus"
+      ],
+      "meteo": 12
+    },
+    {
+      "id": "meteo-13",
+      "title": "Météo forcée n° 13",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Météo forcée n° 13",
+      "time_of_day": "12:00",
+      "requires": [
+        "focus"
+      ],
+      "meteo": 13
+    },
+    {
+      "id": "meteo-14",
+      "title": "Météo forcée n° 14",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Météo forcée n° 14",
+      "time_of_day": "12:00",
+      "requires": [
+        "focus"
+      ],
+      "meteo": 14
+    },
+    {
+      "id": "meteo-15",
+      "title": "Météo forcée n° 15",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Météo forcée n° 15",
+      "time_of_day": "12:00",
+      "requires": [
+        "focus"
+      ],
+      "meteo": 15
+    },
+    {
+      "id": "meteo-16",
+      "title": "Météo forcée n° 16",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Météo forcée n° 16",
+      "time_of_day": "12:00",
+      "requires": [
+        "focus"
+      ],
+      "meteo": 16
+    },
+    {
+      "id": "meteo-17",
+      "title": "Météo forcée n° 17",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Météo forcée n° 17",
+      "time_of_day": "12:00",
+      "requires": [
+        "focus"
+      ],
+      "meteo": 17
+    },
+    {
+      "id": "meteo-18",
+      "title": "Météo forcée n° 18",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Météo forcée n° 18",
+      "time_of_day": "12:00",
+      "requires": [
+        "focus"
+      ],
+      "meteo": 18
+    },
+    {
+      "id": "meteo-19",
+      "title": "Météo forcée n° 19",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Météo forcée n° 19",
+      "time_of_day": "12:00",
+      "requires": [
+        "focus"
+      ],
+      "meteo": 19
+    },
+    {
+      "id": "meteo-20",
+      "title": "Météo forcée n° 20",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Météo forcée n° 20",
+      "time_of_day": "12:00",
+      "requires": [
+        "focus"
+      ],
+      "meteo": 20
+    },
+    {
+      "id": "meteo-21",
+      "title": "Météo forcée n° 21",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Météo forcée n° 21",
+      "time_of_day": "12:00",
+      "requires": [
+        "focus"
+      ],
+      "meteo": 21
+    },
+    {
+      "id": "meteo-22",
+      "title": "Météo forcée n° 22",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Météo forcée n° 22",
+      "time_of_day": "12:00",
+      "requires": [
+        "focus"
+      ],
+      "meteo": 22
+    },
+    {
+      "id": "meteo-23",
+      "title": "Météo forcée n° 23",
+      "area": "outdoor",
+      "camera": "static",
+      "category": "outdoor-static",
+      "status": "scouted",
+      "description": "Météo forcée n° 23",
+      "time_of_day": "12:00",
+      "requires": [
+        "focus"
+      ],
+      "meteo": 23
+    }
+  ],
+  "poses": {
+    "route-ciel": {
+      "position_m": null,
+      "forward": null,
+      "up": null,
+      "right": null,
+      "yaw_deg": null,
+      "pitch_deg": null,
+      "fov_deg": null,
+      "derive": {
+        "from": "kitchen",
+        "offset_m": [
+          170.888,
+          4079.595,
+          -0.663
+        ],
+        "heading_deg": 141.85,
+        "pitch_deg": 8.0
+      },
+      "source": "vodka-bench v2 : lieu « route » du trainer (-2182.86, -1448.98, 5.44), cap caméra 51.85 deg (jeu), 3.0 m en arrière, 1.5 m plus haut, tangage 8.0 deg"
+    }
+  },
+  "segments": [
+    {
+      "id": "meteo-00-settle",
+      "shot": "meteo-00",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 16.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-00",
+      "shot": "meteo-00",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 3.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-01-settle",
+      "shot": "meteo-01",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 7.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-01",
+      "shot": "meteo-01",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 3.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-02-settle",
+      "shot": "meteo-02",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 7.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-02",
+      "shot": "meteo-02",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 3.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-03-settle",
+      "shot": "meteo-03",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 7.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-03",
+      "shot": "meteo-03",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 3.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-04-settle",
+      "shot": "meteo-04",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 7.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-04",
+      "shot": "meteo-04",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 3.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-05-settle",
+      "shot": "meteo-05",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 7.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-05",
+      "shot": "meteo-05",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 3.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-06-settle",
+      "shot": "meteo-06",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 7.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-06",
+      "shot": "meteo-06",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 3.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-07-settle",
+      "shot": "meteo-07",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 7.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-07",
+      "shot": "meteo-07",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 3.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-08-settle",
+      "shot": "meteo-08",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 7.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-08",
+      "shot": "meteo-08",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 3.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-09-settle",
+      "shot": "meteo-09",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 7.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-09",
+      "shot": "meteo-09",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 3.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-10-settle",
+      "shot": "meteo-10",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 7.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-10",
+      "shot": "meteo-10",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 3.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-11-settle",
+      "shot": "meteo-11",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 7.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-11",
+      "shot": "meteo-11",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 3.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-12-settle",
+      "shot": "meteo-12",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 7.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-12",
+      "shot": "meteo-12",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 3.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-13-settle",
+      "shot": "meteo-13",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 7.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-13",
+      "shot": "meteo-13",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 3.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-14-settle",
+      "shot": "meteo-14",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 7.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-14",
+      "shot": "meteo-14",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 3.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-15-settle",
+      "shot": "meteo-15",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 7.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-15",
+      "shot": "meteo-15",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 3.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-16-settle",
+      "shot": "meteo-16",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 7.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-16",
+      "shot": "meteo-16",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 3.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-17-settle",
+      "shot": "meteo-17",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 7.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-17",
+      "shot": "meteo-17",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 3.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-18-settle",
+      "shot": "meteo-18",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 7.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-18",
+      "shot": "meteo-18",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 3.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-19-settle",
+      "shot": "meteo-19",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 7.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-19",
+      "shot": "meteo-19",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 3.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-20-settle",
+      "shot": "meteo-20",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 7.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-20",
+      "shot": "meteo-20",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 3.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-21-settle",
+      "shot": "meteo-21",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 7.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-21",
+      "shot": "meteo-21",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 3.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-22-settle",
+      "shot": "meteo-22",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 7.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-22",
+      "shot": "meteo-22",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 3.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-23-settle",
+      "shot": "meteo-23",
+      "role": "settle",
+      "kind": "hold",
+      "measured": false,
+      "duration_s": 7.0,
+      "pose": "route-ciel"
+    },
+    {
+      "id": "meteo-23",
+      "shot": "meteo-23",
+      "role": "measure",
+      "kind": "hold",
+      "measured": true,
+      "duration_s": 3.0,
+      "pose": "route-ciel"
+    }
+  ]
+}

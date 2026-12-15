@@ -169,7 +169,7 @@
     "fixed_length_s": {
       "type": "number",
       "exclusiveMinimum": 0,
-      "maximum": 300,
+      "maximum": 900,
       "description": "Total length from the start of the first segment to the end of the last; must equal the sum of the durations. Never extended at run time."
     },
     "shots": {
@@ -330,8 +330,18 @@
         "kind": {
           "enum": [
             "hold",
-            "move"
-          ]
+            "move",
+            "game"
+          ],
+          "description": "game (vodka-bench v2): the title's own camera for the segment (the camera pin lifted, the streaming focus back on the player), the pad steps of `pad` played by the port from the segment's start; held at `pose` in a warm-up. Last segments of a path only."
+        },
+        "pad": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]+)?s [a-z]+( [A-Za-z_0-9.-]+)*$"
+          },
+          "description": "game: the port's pad steps (LARP_INPUT_SCRIPT lines, '<seconds>s <what>'), counted from the segment's start."
         },
         "measured": {
           "type": "boolean"
@@ -385,6 +395,21 @@
           "then": {
             "required": [
               "pose"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "game"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "pose",
+              "pad"
             ]
           }
         },
@@ -471,6 +496,12 @@
         "hero": {
           "type": "boolean",
           "description": "0.6.0 paths (additive): the run's hero shot. Its still is the score card's background. At most one shot per path."
+        },
+        "meteo": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "vodka-bench v2: the weather forced from this shot's start (the title's weather type number; VODKA's LARP_WEATHER_FORCE_FILE, written by the run). A shot without it after one with it lets the weather go."
         },
         "time_of_day": {
           "type": "string",

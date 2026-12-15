@@ -24,7 +24,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 MAP = REPO / "maps" / "camera-map-1.0.2.1-worldfocus.json"
-GAME_NAMES = ("vodka.exe", "vodka-relief.exe", "larp.exe")
+GAME_NAMES = ("vodka.exe", "vodka-relief.exe", "vodka-banc.exe", "larp.exe")
 SECTOR_M = 32.0
 SCHEMA = "vodka-bench/lieux/1"
 
