@@ -95,7 +95,9 @@ Pas de trainer : l'émulateur joue lui-même des appuis de manette, et vodka-ben
   caméra du jeu suit le personnage, les repères sont vus et les appuis partent à l'heure ; le personnage
   marche. Le stick droit à 0,4 pendant 1,5 s n'a pas fait tourner la caméra de façon visible (intérieur
   étroit ?).
-- **Ce qui manque** : le trajet. La sauvegarde du banc met le personnage **dans la salle de bains, à
+- **Arrêté le 15/12 (chef de chantier)** : pas de trajet à l'aveugle. Reste la sauvegarde à côté d'une
+  voiture (section 7).
+- **Pourquoi** : la sauvegarde du banc met le personnage **dans la salle de bains, à
   l'étage, devant le lavabo** (c'est de là que venaient les invites). La voiture est dans l'allée, de l'autre
   côté de la maison, en bas de l'escalier extérieur : un trajet à l'aveugle demanderait beaucoup d'essais.
   Parcours d'essai : `vodka-voiture-essai` (`python tools/vodka_voiture.py`).
@@ -122,9 +124,14 @@ Pas de trainer : l'émulateur joue lui-même des appuis de manette, et vodka-ben
   Les types 0 à 16 étaient refusés (le filtre ne prenait que ceux des cycles) : corrigé (6763670), pas
   encore essayé.
 - **Types de base** (VODKA 0.7.4, `rain.rs`) : 7 bruine, 8 pluie, 10 orage, 11 ouragan, 12 averse ; les cycles
-  commencent à 17. Essai prêt : `vodka-meteo-pluie` (`--meteo-pluie` : 17 puis 7, 8, 10, 11, 12 dans la rue),
-  série `D:\vodka-bench\series\essais-aide\pluie.json`, avec un exe qui a 6763670 et le « Rain Fix » de VODKA
-  0.7.4 (`LARP_RAIN_FIX=1`). La pluie se met en dernier dans un parcours (le sol reste mouillé).
+  commencent à 17. Essai : `vodka-meteo-pluie` (`--meteo-pluie` : 17 puis 7, 8, 10, 11, 12 dans la rue).
+- **Essayé en jeu le 15/12 (13h34 et 13h41, exe `gtx1080ti/pluie` 1abfcbc, avec puis sans `LARP_RAIN_FIX=1`)** :
+  les cinq types sont acceptés et forcés ; le ciel devient gris et blanc, le sol un peu plus sombre, brume pour
+  11. **Aucune goutte visible** sur les captures, même en pleine taille, avec ou sans le Rain Fix (son journal :
+  « driving falling rain prev=8 intensity=0.6 », 10 : 1.0) ; les ombres du soleil restent nettes. Pistes non
+  vérifiées : particules en low dans les réglages du joueur ; gouttes faites autour du personnage (resté dans
+  la maison) plutôt qu'autour de la caméra ; ciel pas tout à fait passé à la pluie (transition de 1 s).
+  La pluie se met en dernier dans un parcours (le sol reste mouillé).
 
 ## 6. Les invites du jeu sur les captures (BOIRE, POSER, JETER, UTILISER)
 
@@ -169,7 +176,7 @@ sur la vue de la cour). Aucun réglage de l'émulateur ne les cachait.
 
 ## 9. Ce qui reste à faire
 
-1. La pluie : l'essai `pluie.json` avec l'exe qui a 6763670 et le Rain Fix.
+1. La pluie : faire tomber les gouttes (pistes en section 5), puis un plan de pluie en fin de parcours.
 2. La voiture : une sauvegarde à côté d'une voiture (section 7), ou un trajet depuis la salle de bains ; puis
    un plan « voiture » en fin de `vodka-complet` (15 à 20 s de conduite, génération d'images coupée et 4x).
 3. La page F10 « Benchmark » de l'émulateur : décrite dans la note de conception (réglage d'activation sur la
